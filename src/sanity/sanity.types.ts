@@ -63,9 +63,6 @@ export type Article = {
   _updatedAt: string;
   _rev: string;
   title: string;
-  slug: Slug;
-  summary: string;
-  cover?: ArticleImage;
   body: Array<
     | {
         children?: Array<
@@ -106,9 +103,12 @@ export type Article = {
         _key: string;
       } & Youtube)
   >;
+  slug: Slug;
+  summary: string;
   publishedAt: string;
   category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
   tags?: Array<string>;
+  cover?: ArticleImage;
   relatedArticles?: Array<
     {
       _key: string;
@@ -120,6 +120,12 @@ export type Article = {
     description?: string;
     image?: ArticleImage;
   };
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
 };
 
 export type SanityImageCrop = {
@@ -136,12 +142,6 @@ export type SanityImageHotspot = {
   y: number;
   height: number;
   width: number;
-};
-
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
 };
 
 export type SanityReleaseMetadata = {
@@ -295,9 +295,9 @@ export type AllSanitySchemaTypes =
   | ArticleImage
   | ArticleReference
   | Article
+  | Slug
   | SanityImageCrop
   | SanityImageHotspot
-  | Slug
   | SanityReleaseMetadata
   | SystemRelease
   | Code
@@ -309,3 +309,25 @@ export type AllSanitySchemaTypes =
   | SanityAssetSourceData
   | SanityImageAsset
   | Geopoint;
+
+// Source: src/sanity/desk-model.ts
+// Variable: DESK_QUERY
+// Query: *[_type == "article" && !(_id in path("versions.**"))]{  _id, _updatedAt, title, category, "slug": slug.current}
+export type DESK_QUERY_RESULT = Array<{
+  _id: string;
+  _updatedAt: string;
+  title: string;
+  category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+  slug: string;
+}>;
+
+// Query TypeMap
+declare global {
+  interface SanityQueries {
+    '*[_type == "article" && !(_id in path("versions.**"))]{\n  _id, _updatedAt, title, category, "slug": slug.current\n}': DESK_QUERY_RESULT;
+  }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module "@sanity/client" {
+  interface SanityQueries extends globalThis.SanityQueries {}
+}

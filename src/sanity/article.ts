@@ -2,9 +2,17 @@ import { ComposeIcon } from "@sanity/icons/Compose";
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { SearchIcon } from "@sanity/icons/Search";
 import { TagsIcon } from "@sanity/icons/Tags";
-import { defineArrayMember, defineField, defineType, getPublishedId } from "sanity";
+import {
+  ALL_FIELDS_GROUP,
+  defineArrayMember,
+  defineField,
+  defineType,
+  getPublishedId,
+} from "sanity";
 import { projects } from "../content/projects";
+import { ArticleInput } from "./article-input";
 import { body } from "./body";
+import { categories, categoryName } from "./categories";
 import {
   nonBlank,
   validateProjects,
@@ -14,33 +22,38 @@ import {
   validateTags,
 } from "./validation";
 
-const categories = [
-  { title: "Engineering", value: "engineering" },
-  { title: "Interface design", value: "interface-design" },
-  { title: "Performance", value: "performance" },
-  { title: "Physics", value: "physics" },
-  { title: "Teaching", value: "teaching" },
-];
-
 export const article = defineType({
   name: "article",
   type: "document",
   icon: DocumentTextIcon,
+  components: { input: ArticleInput },
+  orderings: [
+    { title: "Last edited", name: "edited", by: [{ field: "_updatedAt", direction: "desc" }] },
+    {
+      title: "First published",
+      name: "published",
+      by: [{ field: "publishedAt", direction: "desc" }],
+    },
+    { title: "Title A–Z", name: "title", by: [{ field: "title", direction: "asc" }] },
+  ],
   groups: [
-    { name: "article", title: "Article", icon: ComposeIcon, default: true },
-    { name: "details", title: "Topics and links", icon: TagsIcon },
-    { name: "sharing", title: "Search and sharing", icon: SearchIcon },
+    { name: "article", title: "Write", icon: ComposeIcon, default: true },
+    { name: "details", title: "Details", icon: TagsIcon },
+    { name: "sharing", title: "Links and SEO", icon: SearchIcon },
+    { ...ALL_FIELDS_GROUP, hidden: true },
   ],
   fields: [
     defineField({
       name: "title",
       group: "article",
       type: "string",
+      placeholder: "Untitled article",
       validation: (rule) => rule.required().custom(nonBlank),
     }),
+    body,
     defineField({
       name: "slug",
-      group: "article",
+      group: "details",
       type: "slug",
       description: "Generate a short URL from the title before publishing.",
       options: { source: "title", maxLength: 96 },
@@ -48,22 +61,15 @@ export const article = defineType({
     }),
     defineField({
       name: "summary",
-      group: "article",
+      group: "details",
       type: "text",
       rows: 3,
       description: "Introduce the article in one or two sentences for the writing archive.",
       validation: (rule) => rule.required().custom(nonBlank),
     }),
     defineField({
-      name: "cover",
-      title: "Cover image",
-      group: "article",
-      type: "articleImage",
-    }),
-    body,
-    defineField({
       name: "publishedAt",
-      group: "article",
+      group: "details",
       title: "First published",
       type: "datetime",
       description: "Set the original publication date. This does not schedule publication.",
@@ -94,8 +100,14 @@ export const article = defineType({
       validation: (rule) => rule.custom(validateTags),
     }),
     defineField({
-      name: "relatedArticles",
+      name: "cover",
+      title: "Cover image",
       group: "details",
+      type: "articleImage",
+    }),
+    defineField({
+      name: "relatedArticles",
+      group: "sharing",
       type: "array",
       of: [
         defineArrayMember({
@@ -114,7 +126,7 @@ export const article = defineType({
     }),
     defineField({
       name: "relatedProjects",
-      group: "details",
+      group: "sharing",
       type: "array",
       of: [defineArrayMember({ type: "string" })],
       options: { list: projects.map(({ slug, name }) => ({ title: name, value: slug })) },
@@ -151,8 +163,8 @@ export const article = defineType({
   preview: {
     select: { title: "title", category: "category", media: "cover" },
     prepare: ({ title, category, media }) => ({
-      title,
-      subtitle: categories.find(({ value }) => value === category)?.title,
+      title: title?.trim() || "Untitled article",
+      subtitle: categoryName(category),
       media,
     }),
   },

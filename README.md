@@ -19,7 +19,7 @@ On a fresh checkout, copy [the example settings](.env.example) to `.env.local` b
 
 Open [Studio](http://localhost:3333/studio) and use the GitHub account associated with [Promise Benard Portfolio](https://www.sanity.io/manage/project/b21vl1eq). The browser and the CLI sign in separately. Studio uses the development dataset locally. Leave production for the live site. Both datasets are public, so use drafts for work in progress and keep sensitive information out of uploaded files.
 
-See [Writing in Studio](docs/content.md#writing-in-studio) for the editor fields and publishing rules. Public article pages are still planned.
+Start at the [writing desk](http://localhost:3333/studio/desk) to create an article or find a draft. The [editor](http://localhost:3333/studio/structure) opens the full library. See [Writing in Studio](docs/content.md#writing-in-studio) for the editor fields and publishing rules. Public article pages are still planned.
 
 After editing the schema, run `pnpm studio:validate` and `pnpm studio:typegen`. Include the regenerated [TypeScript definitions](src/sanity/sanity.types.ts) with the schema change. Run `pnpm studio:test` to check sample articles locally. None of these commands publishes content.
 
@@ -32,7 +32,7 @@ pnpm exec playwright install --only-shell chromium
 pnpm test:e2e
 ```
 
-- `pnpm check` runs ESLint, generates route types, checks TypeScript, verifies formatting and tests the article schema. Use `pnpm format` to apply Prettier.
+- `pnpm check` runs ESLint, generates route types, checks TypeScript, verifies formatting and tests the article schema and writing desk. Use `pnpm format` to apply Prettier.
 - Install the Chromium shell once per Playwright version. Tests serve the current production build on loopback port 3197. Rebuild after editing the site.
 - Run `pnpm start` to explore a production build manually.
 

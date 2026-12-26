@@ -8,7 +8,7 @@ test("the public homepage is independent of Studio", async ({ page }) => {
 });
 
 test("the editor and its deep links are excluded from search", async ({ request }) => {
-  for (const path of ["/studio", "/studio/structure"]) {
+  for (const path of ["/studio", "/studio/desk", "/studio/structure"]) {
     const response = await request.get(path);
     // A checkout without Sanity settings intentionally disables Studio.
     if (!projectId || !dataset) {

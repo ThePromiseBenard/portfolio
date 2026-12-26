@@ -1,8 +1,11 @@
 "use client";
 
 import { codeInput } from "@sanity/code-input";
+import { BookIcon } from "@sanity/icons/Book";
+import { ComposeIcon } from "@sanity/icons/Compose";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
+import { WritingDesk } from "./src/sanity/desk";
 import { schemaTypes } from "./src/sanity/schema";
 import { dataset, projectId } from "./src/sanity/project";
 
@@ -11,6 +14,20 @@ export default defineConfig({
   dataset,
   basePath: "/studio",
   title: "Promise Benard Portfolio",
-  plugins: [structureTool(), codeInput()],
+  tools: (tools) => [
+    { name: "desk", title: "Writing desk", icon: BookIcon, component: WritingDesk },
+    ...tools,
+  ],
+  plugins: [
+    structureTool({
+      title: "Editor",
+      icon: ComposeIcon,
+      structure: (S) =>
+        S.documentTypeList("article")
+          .title("Articles")
+          .defaultOrdering([{ field: "_updatedAt", direction: "desc" }]),
+    }),
+    codeInput(),
+  ],
   schema: { types: schemaTypes },
 });
