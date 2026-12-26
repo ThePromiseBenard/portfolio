@@ -22,7 +22,6 @@
   --glow: 6%;
 }
 
-[data-portrait]:has(#light-mode:checked),
 [data-portrait="light"] {
   color-scheme: light;
   --paper: #f9f8f4;
@@ -49,4 +48,37 @@
     --fade: 0s;
     --reveal: 0s;
   }
+}
+
+/* Each colour is also used on the matching swatch, which inherits the page mode. */
+[data-tint="Iris"] {
+  --accent: light-dark(#514296, #bfc1fc);
+}
+[data-tint="Graphite"] {
+  --accent: light-dark(#49423c, #d4cfc8);
+  --paper: light-dark(#faf8f5, #141312);
+}
+[data-tint="Apricot"] {
+  --accent: light-dark(#9c421f, #f4ab8b);
+  --paper: light-dark(#fff8f1, #1b1511);
+}
+[data-tint="Rose"] {
+  --accent: light-dark(#a4324d, #f4a9b5);
+  --paper: light-dark(#fff5f6, #1d1115);
+}
+[data-tint="Pollen"] {
+  --accent: light-dark(#855107, #e9c787);
+  --paper: light-dark(#fcf9ed, #1a1710);
+}
+[data-tint="Lake"] {
+  --accent: light-dark(#28696c, #8fc0c4);
+  --paper: light-dark(#eff9f8, #111819);
+}
+[data-tint="Moss"] {
+  --accent: light-dark(#256038, #98c6a2);
+  --paper: light-dark(#f5f9f0, #101914);
+}
+[data-tint="Blue"] {
+  --accent: light-dark(#3858a0, #9fb6f0);
+  --paper: light-dark(#f3f6ff, #101423);
 }

@@ -23,3 +23,20 @@ body::after {
   opacity: var(--grain);
   pointer-events: none;
 }
+
+@media print {
+  html[data-portrait] {
+    color-scheme: light;
+    --ink: #151515;
+    --faint: #383838;
+    --paper: #fff;
+    --accent: #262339;
+  }
+  body {
+    background: none;
+    min-height: auto;
+  }
+  body::after {
+    content: none;
+  }
+}

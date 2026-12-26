@@ -1,10 +1,10 @@
 # Content ownership and publishing
 
-## Phase one
+## Portfolio content
 
 The [profile module](../src/content/profile.ts) owns the name, public contact addresses, role labels, biographies and link text. The home page renders this content without an API call. Keep presentation choices such as cropping, colours and wave geometry in the components.
 
-Keep the biography, experience, project case studies and printable CV in typed local modules as those pages are built. Share the experience records between About and CV. Each project gets one stable slug, company, date range, role, title, summary and case study. Build the project index and detail pages from the same records.
+[Career](../src/content/career.ts) supplies the About timeline, Work pages and printable CV. Edit the role, dates, contribution and case study together. Keep the company name and stable URL slug in the [project list](../src/content/projects.ts), which also supplies Studio’s related-work picker. The order of this list determines the order on Work and the three projects featured on Home and About.
 
 ## Writing in Studio
 
@@ -52,9 +52,9 @@ Sanity controls access to the document. The [preview view](../src/sanity/preview
 
 ## Public reading
 
-The homepage shows up to three recent essays below the portrait. The [writing archive](http://localhost:3333/writing) lists published articles newest first, using the document ID to break ties. When two or more categories have articles, readers can filter and share the result, for example `/writing?category=physics`. With no articles, the homepage omits the section and the archive links to the author's lessons.
+The homepage shows up to three recent essays below selected work. The [writing archive](http://localhost:3333/writing) lists published articles newest first, using the document ID to break ties. When two or more categories have articles, readers can filter and share the result, for example `/writing?category=physics`. With no articles, the homepage omits the section and the archive links to the author's lessons.
 
-Each essay lives at `/writing/<slug>`. Dates use Lagos time. The reader uses the same reading-time estimate and equation renderer as Studio. Related essays link to published articles. Related projects use the names in the project list until the case studies have public pages.
+Each essay lives at `/writing/<slug>`. Dates use Lagos time. The reader uses the same reading-time estimate and equation renderer as Studio. Related essays link to published articles. Related projects link to their case studies at `/work/<slug>`. If Sanity cannot be reached, the archive offers a retry and the rest of the portfolio remains available.
 
 The [public client](../src/sanity/public-client.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective and no token. Only detail pages request article bodies. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. This check always bypasses the cache.
 

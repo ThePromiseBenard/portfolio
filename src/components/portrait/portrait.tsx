@@ -2,6 +2,7 @@
 
 import { Tabs } from "@base-ui/react/tabs";
 import Image from "next/image";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { portraits, profile, type PortraitId } from "@/content/profile";
 import engineer from "./engineer.webp";
@@ -75,9 +76,9 @@ export function Portrait({ children }: { children: ReactNode }) {
           >
             <p>{bio}</p>
             <div className={styles.actions}>
-              <a href={href} className={styles.primary}>
+              <Link href={href} className={styles.primary}>
                 {action}
-              </a>
+              </Link>
               <a href={`mailto:${profile.email}`} className={styles.contact}>
                 Get in touch
               </a>

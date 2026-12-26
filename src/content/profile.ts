@@ -1,5 +1,6 @@
 export const profile = {
   name: "Promise Benard",
+  surname: "Augustine",
   title: "Software engineer",
   location: "Nigeria",
   email: "promisebenard1@gmail.com",
@@ -14,8 +15,8 @@ export const portraits = [
     label: "Engineer",
     alt: "Promise in glasses, resting his chin on one hand.",
     bio: "For eight years I’ve built interfaces and APIs for people sending money across borders, booking appointments and running public services.",
-    action: "View my GitHub",
-    href: profile.github,
+    action: "Explore my work",
+    href: "/work",
   },
   {
     id: "teacher",
@@ -30,8 +31,8 @@ export const portraits = [
     label: "Off duty",
     alt: "Promise leaning on a table and looking at the camera.",
     bio: "I studied physics in Abuja. Outside work, I make time for family, play games and volunteer with the Anambra Tech Community.",
-    action: "Find me on LinkedIn",
-    href: profile.linkedin,
+    action: "Read my story",
+    href: "/about",
   },
 ] as const;
 

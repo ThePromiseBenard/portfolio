@@ -3,8 +3,12 @@ import { dataset, projectId } from "../src/sanity/project";
 
 const connected = Boolean(projectId && dataset);
 
-test("writing is in the public navigation, even without Sanity settings", async ({ page }) => {
+test("writing is in the public navigation, even without Sanity settings", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
   await page
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Writing" })
@@ -49,9 +53,13 @@ test.describe("published Sanity articles", () => {
     const recent = page.getByRole("region", { name: "Writing" });
     await expect(recent.getByRole("listitem")).toHaveCount(3);
     await expect(recent.getByRole("listitem")).toContainText(titles.slice(0, 3));
-    await page.getByRole("switch").check();
+    await page.getByRole("button", { name: "Appearance" }).click();
+    await page.getByRole("button", { name: "Light" }).click();
+    await page.keyboard.press("Escape");
     await recent.getByRole("link", { name: "All essays" }).click();
-    const headings = page.getByRole("heading", { level: 2 });
+    const headings = page
+      .getByRole("region", { name: "Essays" })
+      .getByRole("heading", { level: 2 });
     await expect(headings).toHaveText([...titles]);
     await page.getByRole("link", { name: "Physics", exact: true }).click();
     await expect(page).toHaveURL("/writing?category=physics");
@@ -115,7 +123,9 @@ test.describe("published Sanity articles", () => {
       await page.locator("pre").textContent(),
     );
     await expect(page.locator("footer section a")).toHaveText(["Reading a trace"]);
-    await expect(page.locator("footer")).toContainText("Vascon Technologies");
+    await expect(
+      page.locator("article footer").getByRole("link", { name: "Vascon Technologies" }),
+    ).toHaveAttribute("href", "/work/vascon");
     await page.setViewportSize({ width: 320, height: 720 });
     expect(await page.locator("html").evaluate((node) => node.scrollWidth)).toBe(320);
     const date = await page.locator("time").boundingBox();

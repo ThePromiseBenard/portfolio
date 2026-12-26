@@ -1,0 +1,123 @@
+.cv {
+  max-width: 684px;
+  padding-block: var(--section-gap) 96px;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.top,
+.details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.cv h1 {
+  font-size: clamp(38px, 8.6vw, 68px);
+  line-height: 1.09;
+  letter-spacing: -0.036em;
+  margin: 26px 0;
+}
+.cv h1 em,
+.cv h2,
+.details a {
+  color: var(--accent);
+}
+.cv h2 {
+  margin: 40px 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  break-after: avoid;
+}
+.cv section {
+  color: var(--faint);
+  break-inside: avoid;
+}
+.position {
+  margin-top: 28px;
+}
+.position h3 {
+  color: var(--ink);
+}
+.details,
+.role {
+  font: 480 15px/1.5 var(--sans);
+}
+.role {
+  margin: 5px 0 10px;
+  color: var(--ink);
+}
+.cv a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cv a:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+}
+@media (max-width: 680px) {
+  .cv {
+    padding-block: 36px 64px;
+  }
+  .details a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+  }
+}
+@media (scripting: none) {
+  .top button {
+    display: none;
+  }
+}
+@page resume {
+  margin: 13mm 16mm;
+}
+@media print {
+  .cv {
+    page: resume;
+    padding: 0;
+    max-width: none;
+    font-size: 11.5pt;
+    line-height: 1.38;
+  }
+  .top {
+    display: none;
+  }
+  .cv h1 {
+    font-size: 25pt;
+    margin: 0 0 6pt;
+  }
+  .details {
+    font-size: 10pt;
+  }
+  .cv a {
+    text-decoration: none;
+    min-height: auto;
+  }
+  .cv h2 {
+    font-size: 14pt;
+    margin: 14pt 0 6pt;
+    padding-bottom: 2pt;
+  }
+  .position {
+    margin-top: 12pt;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 2pt 8pt;
+  }
+  .position h3 {
+    font-size: 12pt;
+  }
+  .role {
+    margin: 0;
+    font-size: 9pt;
+  }
+  .position p:last-child {
+    grid-column: 1 / -1;
+  }
+}

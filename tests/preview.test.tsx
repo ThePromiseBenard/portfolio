@@ -35,6 +35,7 @@ test("the preview uses the reader and sends links outside the editor", async () 
       version="Draft"
       article={{
         title: "Revisiting frequencies",
+        relatedProjects: ["zynta"],
         category: "physics",
         publishedAt: "2026-02-01T23:30:00Z",
         body: [
@@ -59,5 +60,6 @@ test("the preview uses the reader and sends links outside the editor", async () 
   assert.match(html, /katex-display/);
   assert.match(html, /x &lt; y/);
   assert.match(html, /target="_blank"[^>]*href="\/writing\/trace"/);
+  assert.match(html, /target="_blank"[^>]*href="\/work\/zynta"/);
   assert.doesNotMatch(html, /\/api\/|\/preview\?/);
 });

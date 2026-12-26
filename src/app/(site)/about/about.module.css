@@ -1,0 +1,134 @@
+.scale {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 17px;
+  position: relative;
+}
+.scale::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 11px;
+  background: repeating-linear-gradient(90deg, var(--faint) 0 1px, transparent 1px 9px);
+  opacity: 0.28;
+}
+.scale a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  color: var(--faint);
+  font: 400 14px/1.4 var(--mono);
+  letter-spacing: 0.05em;
+  text-decoration: none;
+}
+.scale a[aria-current],
+.scale a:focus-visible {
+  color: var(--accent);
+}
+.scale a[aria-current]::after {
+  content: "";
+  position: absolute;
+  top: -17px;
+  height: 20px;
+  width: 2px;
+  background: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .scale a:hover {
+    color: var(--accent);
+  }
+}
+.caption {
+  color: var(--faint);
+  font-size: 21px;
+  margin: 10px 0 54px;
+}
+.timeline {
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--line);
+}
+.event {
+  display: grid;
+  position: relative;
+  grid-template-columns: 24% minmax(0, 640px);
+  gap: clamp(32px, 4vw, 48px);
+  padding-bottom: 80px;
+  scroll-margin-top: 96px;
+  --axis: 20%;
+}
+.event time {
+  font: italic 410 clamp(36px, 5vw, 48px)/1 var(--display);
+  color: var(--faint);
+  letter-spacing: -0.04em;
+  text-align: right;
+  padding-right: 32%;
+}
+.event h2 {
+  font-size: 24px;
+}
+.event p {
+  margin-top: 10px;
+  color: var(--faint);
+  text-wrap: pretty;
+}
+.event:not(:last-child)::before,
+.event::after {
+  content: "";
+  position: absolute;
+  left: var(--axis);
+  top: 15px;
+}
+.event:not(:last-child)::before {
+  width: 1px;
+  height: 100%;
+  background: var(--line);
+}
+.event::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  border: 1.5px solid var(--faint);
+}
+.event[data-active]::after {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.event[data-active] :is(time, h2) {
+  color: var(--accent);
+}
+@media (max-width: 680px) {
+  .event {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0 0 54px 31px;
+    --axis: 4px;
+  }
+  .event time {
+    text-align: left;
+    padding-right: 0;
+    font-size: 32px;
+  }
+  .event h2 {
+    font-size: 21px;
+  }
+  .caption {
+    margin-bottom: 42px;
+    font-size: 19px;
+  }
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    row-gap: 4px;
+  }
+  .scale a[aria-current]::after {
+    top: auto;
+    bottom: 3px;
+    width: 32px;
+    height: 1px;
+  }
+}

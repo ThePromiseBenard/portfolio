@@ -9,6 +9,13 @@ test("the personal introduction is present before hydration", async ({ browser, 
     "href",
     /^mailto:/,
   );
+  await expect(page.getByRole("link", { name: "Explore my work" })).toHaveAttribute(
+    "href",
+    "/work",
+  );
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(
+    5,
+  );
   await page.close();
 });
 
@@ -42,6 +49,10 @@ test("the portrait, biography and links stay in sync without moving the controls
   );
   await expect(page.getByRole("tabpanel")).toContainText("physics");
   await expect(photo).toHaveAccessibleDescription(/leaning/);
+  await expect(page.getByRole("link", { name: "Read my story" })).toHaveAttribute(
+    "href",
+    "/about",
+  );
   expect(await tabs.boundingBox()).toEqual(initial);
   await photo.click();
   await expect(engineer).toHaveAttribute("aria-selected", "true");
@@ -62,7 +73,21 @@ test("appearance, reduced motion and narrow screens", async ({ page }) => {
   await page.goto("/");
   const root = page.locator("html");
   await expect(root).toHaveCSS("color-scheme", "dark");
-  await page.getByRole("switch", { name: "Light mode" }).check();
+  const appearance = page.getByRole("button", { name: "Appearance" });
+  await appearance.click();
+  await page.getByRole("button", { name: "Light" }).click();
+  await page.getByRole("button", { name: "Moss" }).click();
+  await expect(root).toHaveCSS("background-color", "rgb(245, 249, 240)");
+  await page.keyboard.press("Escape");
+  await expect(appearance).toBeFocused();
+  await page.reload();
+  await expect(root).toHaveAttribute("data-tint", "Moss");
+  await appearance.click();
+  await expect(page.getByRole("button", { name: "Moss" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("Escape");
   await expect(root).toHaveCSS("color-scheme", "light");
   await expect(page.locator("#portrait-description")).toHaveCSS("transition-duration", "0s");
   for (const width of [320, 375, 680, 681, 1024, 1440]) {

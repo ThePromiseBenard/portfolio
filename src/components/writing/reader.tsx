@@ -7,7 +7,7 @@ import type { ARTICLE_QUERY_RESULT } from "@/sanity/sanity.types";
 import { ArticleBody, ArticleFigure, type BodyComponents } from "./body";
 import { PublicationDate } from "./date";
 import styles from "./reader.module.css";
-import shared from "./writing.module.css";
+import shared from "@/components/portfolio/sections.module.css";
 
 type Props = {
   article: Partial<NonNullable<ARTICLE_QUERY_RESULT>>;
@@ -70,7 +70,12 @@ export function ArticleReader({ article, components, preview }: Props) {
           )}
           {work.length > 0 && (
             <p>
-              Related work <span>{work.map((p) => p.name).join(" · ")}</span>
+              Related work
+              {work.map((project) => (
+                <Link {...linkProps} key={project.slug} href={`/work/${project.slug}`}>
+                  {project.name}
+                </Link>
+              ))}
             </p>
           )}
           {!!related?.length && (

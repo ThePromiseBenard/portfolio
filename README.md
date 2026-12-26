@@ -1,6 +1,6 @@
 # Promise Benard
 
-The homepage includes three portraits and biographies, contact links and the latest published essays. [Writing](http://localhost:3333/writing) collects essays by category. The public site works without a Sanity account. Sanity Studio has its own layout at `/studio`.
+The Portrait homepage introduces Promise through three portraits, selected projects and recent essays. [About](http://localhost:3333/about) follows his path from physics to software. [Work](http://localhost:3333/work) collects four case studies, and [Writing](http://localhost:3333/writing) collects published essays by category. Open the [CV](http://localhost:3333/cv) to print or save a one-page PDF. The public site works without a Sanity account. Sanity Studio has its own layout at `/studio`.
 
 ## Local development
 
@@ -43,6 +43,7 @@ pnpm test:e2e
 ## Editing the site
 
 - [Profile](src/content/profile.ts) owns public contact details, biographies and destinations. Keep image imports in the [portrait component](src/components/portrait/portrait.tsx).
+- [Career](src/content/career.ts) holds the timeline, experience, education and case studies. Keep the [project slugs](src/content/projects.ts) stable so existing links in Studio keep working.
 - [Design tokens](src/app/tokens.css) define the shared colours, font roles, spacing and motion. [Portrait specifications](docs/portrait.md) describe the layout and interaction checks.
 - [Content architecture](docs/content.md) describes the boundary between repository content and Sanity articles.
 - The [font notices](public/font-licenses.txt) travel with the site. The application uses local WebP and WOFF2 assets and has no runtime dependency on the prototype.

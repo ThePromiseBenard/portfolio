@@ -1,8 +1,7 @@
-import Link from "next/link";
+import { Selection } from "@/components/portfolio/sections";
 import { connection } from "next/server";
 import { categoryName } from "@/sanity/categories";
 import { getRecentArticles } from "@/sanity/published";
-import styles from "./writing.module.css";
 
 export async function RecentWriting() {
   await connection();
@@ -11,23 +10,15 @@ export async function RecentWriting() {
   if (!articles.length) return null;
 
   return (
-    <section className={styles.recent} aria-labelledby="recent-title">
-      <div>
-        <h2 id="recent-title">Writing</h2>
-        <Link href="/writing" className={styles.link}>
-          All essays
-        </Link>
-      </div>
-      <ul>
-        {articles.map((article) => (
-          <li key={article._id}>
-            <Link href={`/writing/${article.slug}`}>
-              <span className={styles.label}>{categoryName(article.category)}</span>
-              <span>{article.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Selection
+      heading="Writing"
+      href="/writing"
+      action="All essays"
+      items={articles.map((article) => ({
+        href: `/writing/${article.slug}`,
+        label: categoryName(article.category) ?? "Essay",
+        title: article.title,
+      }))}
+    />
   );
 }

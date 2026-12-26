@@ -68,6 +68,7 @@
   color: var(--accent);
 }
 .body a,
+.end p a,
 .end section a {
   color: var(--accent);
   text-decoration-thickness: 1px;
@@ -208,6 +209,10 @@
 .end p {
   margin-bottom: 12px;
   color: var(--faint);
+}
+.end p a {
+  display: inline-block;
+  margin-left: 12px;
 }
 .end span {
   margin-left: 12px;
