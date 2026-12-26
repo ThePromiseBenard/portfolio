@@ -18,8 +18,7 @@ export function siteUrl(path: string) {
 }
 
 export const feedTitle = `Writing by ${profile.name}`;
-export const siteDescription =
-  "Promise Benard is a software engineer in Nigeria who builds interfaces and APIs and teaches web development.";
+export const siteDescription = `${profile.name} is a ${profile.title} in ${profile.location} who builds interfaces and APIs and teaches web development.`;
 export const pages = {
   "/": { title: `${profile.name} · ${profile.title}`, description: siteDescription },
   "/about": {
@@ -39,7 +38,6 @@ export const pages = {
   },
   "/cv": {
     title: "CV",
-    description:
-      "Promise Benard Augustine’s experience in software engineering, education and community work.",
+    description: `${profile.name}’s experience in software engineering, education and community work.`,
   },
 };

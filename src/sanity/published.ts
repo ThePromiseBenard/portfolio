@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag, io } from "next/cache";
 import { cache } from "react";
-import { publishedClient } from "./public-client";
+import { queryPublished } from "./public-client";
 import { ARCHIVE_QUERY, ARTICLE_QUERY, RECENT_QUERY } from "./queries";
 import { validSlug } from "./slug";
 import { webhookSecret, writingTag } from "./writing-cache";
@@ -10,10 +10,9 @@ import { webhookSecret, writingTag } from "./writing-cache";
 type Query = typeof ARCHIVE_QUERY | typeof ARTICLE_QUERY | typeof RECENT_QUERY;
 
 async function read<Q extends Query>(query: Q, slug?: string) {
-  if (!publishedClient) return null;
   // Sanity can read the clock before fetch suspends. io() also works inside cachedRead.
   await io();
-  return publishedClient.fetch(query, slug ? { slug } : {}, { cache: "no-store" });
+  return queryPublished(query, slug);
 }
 
 async function cachedRead<Q extends Query>(query: Q, slug?: string) {

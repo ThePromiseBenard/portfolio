@@ -17,7 +17,7 @@ export default function CV() {
           <PrintButton />
         </div>
         <h1>
-          {profile.name} <em>{profile.surname}</em>
+          {profile.givenNames} <em>{profile.surname}</em>
         </h1>
         <div className={styles.details}>
           <p>

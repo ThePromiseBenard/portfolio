@@ -32,6 +32,6 @@ The browser suite starts its own local production server with fixture content. O
 
 - Check the canonical URL and sharing image in the homepage HTML. Both should use your chosen domain. Rebuild after changing `SITE_URL`.
 - Open `/rss.xml`, `/sitemap.xml` and `/robots.txt`. Expect only public pages in the sitemap and only published essays in RSS.
-- Check `/share/home` and `/share/work/zynta`. Each should return a 1200 × 630 PNG. If packaging the server manually, include the traced [card fonts](../src/app/share/fonts).
+- Check `/share/home`, `/share/work/zynta` and `/share/writing`. Each should return a 1200 × 630 PNG. If packaging the server manually, include the traced [card fonts](../src/app/share/fonts), [portrait](../src/components/portfolio/art/face.png) and [illustrations](../src/app/share/art).
 - Sign in at `/studio` and check the dataset. Verify [the publishing cycle](content.md#publishing-verification) on a development host before using a signed webhook in production.
 - Check keyboard navigation, mobile reading and the printed CV on the deployed site. Measure loading on a real connection. The [local audit](quality.md) uses loopback traffic.

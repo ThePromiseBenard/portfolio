@@ -93,6 +93,7 @@ export const person = {
   "@type": "Person",
   "@id": siteUrl("/#person"),
   name: profile.name,
+  alternateName: profile.alias,
   jobTitle: profile.title,
   url: siteUrl("/"),
   sameAs: [profile.github, profile.linkedin, profile.youtube],

@@ -106,7 +106,11 @@ const documents = [
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async function (input, init) {
   const url = new URL(input.url ?? input);
-  if (!url.hostname.endsWith(".api.sanity.io") || !url.pathname.includes("/data/query/")) {
+  const cdn = url.hostname.endsWith(".apicdn.sanity.io");
+  if (
+    !(cdn || url.hostname.endsWith(".api.sanity.io")) ||
+    !url.pathname.includes("/data/query/")
+  ) {
     return originalFetch(input, init);
   }
   const query = url.searchParams.get("query");
@@ -116,8 +120,16 @@ globalThis.fetch = async function (input, init) {
     throw new Error("The public reader must request published content");
   const versions = [...documents];
   const fixture = "test-results/publication.json";
-  if (existsSync(fixture)) {
-    const { title, draftTitle } = JSON.parse(readFileSync(fixture, "utf8"));
+  const { title, draftTitle, offline } = existsSync(fixture)
+    ? JSON.parse(readFileSync(fixture, "utf8"))
+    : {};
+  if (cdn && (!offline || url.searchParams.get("cacheMode") !== "noStale"))
+    throw new Error("Use the CDN only for network failures and refuse stale data");
+  if (offline && !cdn) {
+    const cause = Object.assign(new Error("DNS lookup failed"), { code: "ENOTFOUND" });
+    throw new TypeError("fetch failed", { cause });
+  }
+  if (title || draftTitle) {
     const article = essay(
       "publication",
       title,

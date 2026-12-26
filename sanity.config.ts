@@ -5,6 +5,7 @@ import { BookIcon } from "@sanity/icons/Book";
 import { ComposeIcon } from "@sanity/icons/Compose";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
+import { profile } from "./src/content/profile";
 import { WritingDesk } from "./src/sanity/desk";
 import { ArticlePreview } from "./src/sanity/preview-view";
 import { schemaTypes } from "./src/sanity/schema";
@@ -14,7 +15,7 @@ export default defineConfig({
   projectId,
   dataset,
   basePath: "/studio",
-  title: "Promise Benard Portfolio",
+  title: `${profile.name} Portfolio`,
   tools: (tools) => [
     { name: "desk", title: "Writing desk", icon: BookIcon, component: WritingDesk },
     ...tools,

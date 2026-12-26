@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import type { ReactNode } from "react";
+import face from "@/components/portfolio/art/face.png";
 import { Contact } from "@/components/portfolio/sections";
+import { Signature } from "@/components/portfolio/signature";
 import { profile } from "@/content/profile";
 import { pages, siteUrl, siteDescription } from "@/lib/site";
 import { fontVariables } from "../fonts";
@@ -35,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       data-portrait="dark"
       data-tint="Iris"
       className={fontVariables}
@@ -50,13 +54,14 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <a href="#main" className={styles.skip}>
             Skip to content
           </a>
-          <header className={styles.bar}>
+          <header id="top" tabIndex={-1} className={styles.bar}>
             <Link
               href="/"
-              aria-label={`pb · ${profile.name}, home`}
-              className={styles.monogram}
+              aria-label={`${profile.alias} · ${profile.name}, home`}
+              className={styles.logo}
             >
-              pb
+              <Image src={face} alt="" width={48} height={48} loading="eager" unoptimized />
+              <Signature />
             </Link>
             <Navigation />
             <Appearance />
@@ -66,7 +71,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <Contact />
           </main>
           <footer className={styles.footer}>
-            <Link href="/">{profile.name}</Link>
+            <div className={styles.footerNav}>
+              <Link href="/">{profile.alias}</Link>
+              <a href="#top">Back to top</a>
+            </div>
             <a href={profile.github}>GitHub</a>
             <a href={profile.linkedin}>LinkedIn</a>
             <a href={profile.youtube}>YouTube</a>

@@ -14,7 +14,11 @@ test("writing is in the public navigation, even without Sanity settings", async 
     .getByRole("link", { name: "Writing" })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Writing.");
-  await expect(page).toHaveTitle("Writing · Promise Benard");
+  await expect(page).toHaveTitle("Writing · Promise Benard Augustine");
+  await expect(page.getByText("Tales by Thepromisebenard", { exact: true })).toBeVisible();
+  const signature = page.locator('main > header [aria-hidden="true"] em');
+  await expect(signature).toHaveText("ThePromisebenard");
+  if (!isMobile) await expect(signature).toBeVisible();
   if (!connected) {
     await expect(page.getByText("No essays published yet.")).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(0);
@@ -95,7 +99,10 @@ test.describe("published Sanity articles", () => {
     const response = await page.goto("/writing/tuning-fork");
     expect(response?.status()).toBe(200);
     expect(await response?.text()).not.toContain("The label on the button");
-    await expect(page).toHaveTitle("Measuring frequency · Promise Benard");
+    await expect(page).toHaveTitle("Measuring frequency · Promise Benard Augustine");
+    await expect(
+      page.getByRole("article").getByRole("link", { name: "ThePromisebenard", exact: true }),
+    ).toHaveAttribute("href", "/");
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       /cdn.sanity.io.*w=1200.*h=630/,

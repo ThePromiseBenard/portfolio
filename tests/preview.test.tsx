@@ -55,6 +55,7 @@ test("the preview uses the reader and sends links outside the editor", async () 
     />,
   );
   assert.match(html, /Revisiting frequencies/);
+  assert.match(html, />ThePromisebenard<\/a>/);
   assert.match(html, /2 February 2026/);
   assert.match(html, /1 min read/);
   assert.match(html, /katex-display/);

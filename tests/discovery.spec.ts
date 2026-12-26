@@ -48,7 +48,7 @@ test("the sitemap and feed expose only published URLs", async ({ page, request }
         [...publicPaths.map((path) => origin + path), ...essays].sort(),
       );
     } else {
-      expect(content.title).toEqual(["Writing by Promise Benard"]);
+      expect(content.title).toEqual(["Writing by Promise Benard Augustine"]);
       expect(content.links).toEqual(essays);
       expect(content.guids).toEqual(essays);
       if (connected)
@@ -73,6 +73,10 @@ test("each public section advertises its canonical URL, RSS feed and unique shar
     const canonical = new URL(path, origin).pathname;
     const headUrl = canonical === "/" ? origin : origin + canonical;
     await page.goto(path);
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+      "href",
+      /^\/favicon\.ico(?:\?|$)/,
+    );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", headUrl);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", headUrl);
     await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute(
@@ -102,7 +106,11 @@ test("each public section advertises its canonical URL, RSS feed and unique shar
         .evaluate((node) => JSON.parse(node.textContent!));
       expect(schema["@type"]).toBe(type);
       expect(schema.url).toBe(origin + canonical);
-      expect((schema.author ?? schema.mainEntity).name).toBe("Promise Benard");
+      expect(schema.author ?? schema.mainEntity).toMatchObject({
+        name: "Promise Benard Augustine",
+        alternateName: "ThePromisebenard",
+        jobTitle: "Product Engineer",
+      });
     }
   }
 });

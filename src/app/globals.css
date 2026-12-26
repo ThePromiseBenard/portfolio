@@ -6,6 +6,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   min-height: 100svh;
   background: radial-gradient(

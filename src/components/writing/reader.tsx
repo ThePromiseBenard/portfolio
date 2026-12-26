@@ -43,7 +43,7 @@ export function ArticleReader({ article, components, preview }: Props) {
           <div className={styles.byline}>
             <span>
               <Link {...linkProps} href="/">
-                {profile.name}
+                {profile.alias}
               </Link>
               {category && <span>{categoryName(category)}</span>}
             </span>

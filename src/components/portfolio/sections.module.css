@@ -29,23 +29,12 @@
   text-wrap: pretty;
   color: var(--faint);
 }
-.trace {
-  display: none;
-  pointer-events: none;
-}
 @media (min-width: 945px) {
   .opening {
-    padding-right: 30%;
+    padding-right: 38%;
   }
-  .trace {
-    display: block;
-    position: absolute;
-    top: 50%;
-    right: 3%;
-    width: min(26%, 252px);
-    color: var(--accent);
-    opacity: 0.62;
-    transform: translateY(-46%);
+  .opening[data-section="about"] {
+    padding-right: 30%;
   }
 }
 .link,

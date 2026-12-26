@@ -24,22 +24,53 @@ test("main navigation, keyboard dismissal and contact work across the public sit
   ]);
   await main.getByRole("link", { name: "About" }).click();
   await expect(page).toHaveURL("/about");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
   if (isMobile) await menu.click();
   await expect(main.getByRole("link", { name: "About" })).toHaveAttribute(
     "aria-current",
     "location",
   );
   await main.getByRole("link", { name: "Contact" }).click();
+  await expect(page).toHaveURL("/about#contact");
   await expect(page.locator("#contact")).toBeInViewport();
   await expect(page.locator("#contact")).toBeFocused();
   await expect(page.locator("#contact a")).toHaveAttribute("href", /^mailto:/);
   await expect(page.getByRole("contentinfo").getByRole("link")).toHaveText([
-    "Promise Benard",
+    "ThePromisebenard",
+    "Back to top",
     "GitHub",
     "LinkedIn",
     "YouTube",
     "RSS",
   ]);
+  const top = page.getByRole("link", { name: "Back to top" });
+  await expect(top).toBeInViewport();
+  await top.click();
+  await expect(page).toHaveURL("/about#top");
+  await expect(page.getByRole("banner")).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("opening illustrations leave room for text and respect reduced motion", async ({
+  page,
+  isMobile,
+}) => {
+  const art = page.locator('main > header > [aria-hidden="true"]');
+  for (const route of ["/work", "/writing"]) {
+    await page.goto(route);
+    if (isMobile) {
+      await expect(art).toBeHidden();
+      continue;
+    }
+    await expect(art).toBeVisible();
+    const animated = art.locator("svg, span").first();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(animated).toHaveCSS("animation-name", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(animated).not.toHaveCSS("animation-name", "none");
+    await expect(animated).toHaveCSS("animation-iteration-count", "1");
+  }
 });
 
 test("the selected work leads to four case studies and the CV", async ({ page }) => {
@@ -96,6 +127,8 @@ test("years preview milestones and jump to keyboard-focusable stories", async ({
 
 test("the printable CV fits one sheet and omits site controls", async ({ page, isMobile }) => {
   await page.goto("/cv");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Promise Benard Augustine");
+  await expect(page.getByText("Product Engineer · Nigeria")).toBeVisible();
   await page.evaluate(() => {
     window.print = () => window.dispatchEvent(new Event("beforeprint"));
   });

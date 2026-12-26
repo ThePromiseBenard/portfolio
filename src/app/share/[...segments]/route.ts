@@ -7,9 +7,9 @@ import { shareCard, type Card } from "../card";
 const covers: Record<string, Card> = {
   home: { home: true, title: profile.name, label: "Portfolio", motif: "about" },
   work: { title: "Selected work.", label: "Work", motif: "work" },
-  writing: { title: "Writing.", label: "Essays", motif: "writing" },
+  writing: { title: "Writing.", label: profile.writingLabel, motif: "writing" },
   about: { title: "Where it started.", label: "About", motif: "about" },
-  cv: { title: "Curriculum vitae.", label: "Software engineer", motif: "work" },
+  cv: { title: "Curriculum vitae.", label: profile.title, motif: "work" },
 };
 
 async function findCard(segments: string[]): Promise<Card | undefined> {

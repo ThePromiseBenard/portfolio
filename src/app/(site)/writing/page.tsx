@@ -17,7 +17,7 @@ type Props = Pick<PageProps<"/writing">, "searchParams">;
 export default function Writing({ searchParams }: Props) {
   return (
     <>
-      <Opening section="writing" label={`Essays by ${profile.name}`} title={<em>Writing.</em>}>
+      <Opening section="writing" label={profile.writingLabel} title={<em>Writing.</em>}>
         {pages["/writing"].description}
       </Opening>
       <Suspense

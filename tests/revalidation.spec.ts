@@ -84,11 +84,29 @@ test("only fresh, signed publication events refresh every public surface", async
       expect(html).not.toContain("First edition");
     }
 
+    // A DNS outage on the direct API must not hide essays or expose draft changes.
+    writeFileSync(
+      fixture,
+      JSON.stringify({
+        offline: true,
+        title: "Published via fallback",
+        draftTitle: "Private revision",
+      }),
+    );
+    expect(await send()).toBe(200);
+    for (const html of await pages()) {
+      expect(html).toContain("Published via fallback");
+      expect(html).not.toContain("Private revision");
+    }
+
     // Sanity keeps the draft after unpublishing.
     writeFileSync(fixture, JSON.stringify({ draftTitle: "Revised edition" }));
     expect((await request.get("/writing/publication")).status()).toBe(404);
     expect(await send()).toBe(200);
-    for (const html of await pages(false)) expect(html).not.toContain("Revised edition");
+    for (const html of await pages(false)) {
+      expect(html).not.toContain("Revised edition");
+      expect(html).not.toContain("Published via fallback");
+    }
   } finally {
     rmSync(fixture, { force: true });
   }
