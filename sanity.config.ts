@@ -6,6 +6,7 @@ import { ComposeIcon } from "@sanity/icons/Compose";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { WritingDesk } from "./src/sanity/desk";
+import { ArticlePreview } from "./src/sanity/preview-view";
 import { schemaTypes } from "./src/sanity/schema";
 import { dataset, projectId } from "./src/sanity/project";
 
@@ -21,6 +22,13 @@ export default defineConfig({
   plugins: [
     structureTool({
       title: "Editor",
+      defaultDocumentNode: (S, { schemaType }) =>
+        schemaType === "article"
+          ? S.document().views([
+              S.view.form().title("Write"),
+              S.view.component(ArticlePreview).id("preview").title("Preview"),
+            ])
+          : S.document(),
       icon: ComposeIcon,
       structure: (S) =>
         S.documentTypeList("article")

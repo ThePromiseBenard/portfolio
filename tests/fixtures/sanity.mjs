@@ -1,5 +1,6 @@
 // Loaded only by the Playwright server. Run the real GROQ against local documents.
 import { evaluate, parse } from "groq-js";
+import { existsSync, readFileSync } from "node:fs";
 
 function essay(slug, title, category, date, summary) {
   const publishedAt = date + "T23:30:00Z";
@@ -114,6 +115,13 @@ globalThis.fetch = async function (input, init) {
   if (perspective !== "published")
     throw new Error("The public reader must request published content");
   const dataset = documents.filter((d) => !d._id.startsWith("drafts."));
+  const fixture = "test-results/publication.json";
+  if (existsSync(fixture)) {
+    const { title } = JSON.parse(readFileSync(fixture, "utf8"));
+    dataset.push(
+      essay("publication", title, "physics", "2026-03-01", "A local publishing test."),
+    );
+  }
   const result = await (await evaluate(parse(query), { dataset, params })).get();
   return Response.json({ query, result, ms: 1 });
 };

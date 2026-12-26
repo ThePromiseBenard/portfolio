@@ -20,3 +20,8 @@ export const ARTICLE_QUERY = defineQuery(`${bySlug}{
   "description": coalesce(seo.description, summary),
   "sharingImage": coalesce(seo.image, cover)
 }`);
+
+// The preview already has the edited document. Only resolve public link targets.
+export const RELATED_QUERY = defineQuery(`${articles}[_id in $ids]{
+  _id, title, "slug": slug.current, category
+}`);

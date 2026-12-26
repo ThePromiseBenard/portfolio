@@ -21,6 +21,10 @@ Open [Studio](http://localhost:3333/studio) and use the GitHub account associate
 
 Start at the [writing desk](http://localhost:3333/studio/desk) to create an article or find a draft. The [editor](http://localhost:3333/studio/structure) opens the full library. See [Writing in Studio](docs/content.md#writing-in-studio) for the editor fields and [Public reading](docs/content.md#public-reading) for what visitors see.
 
+Open an article and choose **Preview** beside **Write**. The preview uses the signed-in Studio session, including unsaved edits and articles without a slug. Use **Phone width** or **Light mode** to check the layout. No additional read token is needed.
+
+Leave `SANITY_REVALIDATE_SECRET` empty locally. The site reads published content on each request. For hosting, follow the [signed webhook setup](docs/content.md#signed-webhook-setup) to enable caching and refresh articles after publication.
+
 After editing the schema, run `pnpm studio:validate` and `pnpm studio:typegen`. Include the regenerated [TypeScript definitions](src/sanity/sanity.types.ts) with the schema change. Run `pnpm studio:test` to check sample articles locally. None of these commands publishes content.
 
 ## Verification

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" data-portrait="" className={fontVariables}>
       <body>
         <div className={styles.wrapper}>
           <a href="#main" className={styles.skip}>

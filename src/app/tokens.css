@@ -1,4 +1,4 @@
-:root {
+[data-portrait] {
   color-scheme: dark;
   --paper: #121219;
   --ink: #f2efe8;
@@ -22,7 +22,8 @@
   --glow: 6%;
 }
 
-:root:has(#light-mode:checked) {
+[data-portrait]:has(#light-mode:checked),
+[data-portrait="light"] {
   color-scheme: light;
   --paper: #f9f8f4;
   --ink: #222128;
@@ -33,17 +34,17 @@
 }
 
 @media (max-width: 680px) {
-  :root {
+  [data-portrait] {
     --section-gap: 49px;
   }
 }
 @media (max-width: 370px) {
-  :root {
+  [data-portrait] {
     --gutter: 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  [data-portrait] {
     --press: 0s;
     --fade: 0s;
     --reveal: 0s;

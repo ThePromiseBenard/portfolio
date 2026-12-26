@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { articleExists } from "./sanity/published";
+import { articleExists } from "./sanity/public-client";
 
 // The streamed App Router shell commits the HTTP status before notFound() can run.
 // Only a direct document request needs this small existence check.

@@ -1,11 +1,14 @@
+.viewport {
+  container: essay / inline-size;
+}
 .reader {
   max-width: 684px;
   margin-inline: auto;
-  padding: clamp(32px, 5.7vw, 76px) 0 88px;
+  padding: clamp(32px, 6.4cqi, 76px) 0 88px;
   overflow-wrap: anywhere;
 }
 .reader h1 {
-  font-size: clamp(42px, 5.5vw, 65px);
+  font-size: clamp(42px, 6.2cqi, 65px);
   line-height: 1.09;
   letter-spacing: -0.036em;
   margin: 25px 0;
@@ -29,7 +32,7 @@
   text-decoration: none;
 }
 .lead {
-  font: italic 430 clamp(21px, 3vw, 24px)/1.48 var(--display);
+  font: italic 430 clamp(21px, 3.25cqi, 24px)/1.48 var(--display);
   color: var(--faint);
   text-wrap: pretty;
   margin-bottom: 38px;
@@ -37,7 +40,7 @@
   border-bottom: 1px solid var(--line);
 }
 .body {
-  font-size: clamp(18px, 2vw, 21px);
+  font-size: clamp(18px, 2.2cqi, 21px);
   line-height: 1.66;
   text-wrap: pretty;
 }
@@ -81,7 +84,7 @@
 .callout,
 .code,
 .body blockquote {
-  margin-block: clamp(28px, 4vw, 40px);
+  margin-block: clamp(28px, 4.2cqi, 40px);
 }
 .image img,
 .video {
@@ -228,10 +231,14 @@
     text-decoration: underline;
   }
 }
-@media (max-width: 680px) {
+@container essay (max-width: 632px) {
+  .reader h2 {
+    font-size: 25px;
+    line-height: 1.29;
+  }
   .reader h1 {
     margin: 18px 0 22px;
-    font-size: clamp(34px, 9vw, 48px);
+    font-size: clamp(34px, 10cqi, 48px);
   }
   .byline,
   .byline > span {

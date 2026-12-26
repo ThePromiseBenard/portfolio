@@ -42,15 +42,44 @@ Add related articles and [portfolio projects](../src/content/projects.ts). An ar
 
 Optionally override the search title, description and sharing image. The public pages use the article title, summary and cover when the corresponding overrides are blank.
 
+### Preview an article
+
+Open an article in Studio and switch from **Write** to **Preview**. Use the pane menu to open a second pane if you want to see changes while you type. The label tells you whether you are viewing a draft, a published version or a historical revision.
+
+The preview uses the same reader, images, equations, syntax highlighting and reading time as the public site. **Phone width** limits the page to 390px and **Light mode** changes the preview palette. Links open in a new tab. Related essays appear only if the target is already published.
+
+Sanity controls access to the document. The [preview view](../src/sanity/preview-view.tsx) renders the version already open in the authenticated editor. It works before you set a slug or first publication date. There is no draft endpoint, preview cookie or shareable link that grants access. Use the editor to return to writing or sign out of Studio to end the session.
+
 ## Public reading
 
 The homepage shows up to three recent essays below the portrait. The [writing archive](http://localhost:3333/writing) lists published articles newest first, using the document ID to break ties. When two or more categories have articles, readers can filter and share the result, for example `/writing?category=physics`. With no articles, the homepage omits the section and the archive links to the author's lessons.
 
 Each essay lives at `/writing/<slug>`. Dates use Lagos time. The reader uses the same reading-time estimate and equation renderer as Studio. Related essays link to published articles. Related projects use the names in the project list until the case studies have public pages.
 
-The [public client](../src/sanity/published.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective, no token and no shared data cache. Only detail pages request article bodies. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. Studio has a separate root layout.
+The [public client](../src/sanity/public-client.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective and no token. Only detail pages request article bodies. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. This check always bypasses the cache.
 
-Authenticated previews are still planned. Keep preview authorization on the server. Never put draft responses in shared caches. Keep credentials out of public environment variables, logs and source control.
+## Signed webhook setup
+
+Without a signing secret, [published reads](../src/sanity/published.ts) bypass the shared cache and the [webhook endpoint](../src/app/api/sanity/revalidate/route.ts) returns 503. This is the local default.
+
+For a hosted site with a public HTTPS origin, configure one [Sanity webhook](https://www.sanity.io/docs/content-lake/webhooks) per environment.
+
+1. Select the project and dataset used by that deployment. Use a new random signing secret for that environment. Store it in the webhook's **Secret** field and the host's server-only `SANITY_REVALIDATE_SECRET` variable. Keep it out of browser settings, URLs, logs and Git.
+2. Send **POST** requests to `/api/sanity/revalidate` on the deployed origin. Enable create, update and delete. Disable draft and version events.
+3. Use the filter `coalesce(after()._type, before()._type) == "article"`. Use the following projection so deletion and unpublishing still identify the original article.
+
+```groq
+{
+  "projectId": sanity::projectId(),
+  "dataset": sanity::dataset(),
+  "_id": coalesce(after()._id, before()._id),
+  "_type": coalesce(after()._type, before()._type)
+}
+```
+
+The handler verifies the signature, a five-minute timestamp window, project and dataset. A published article change expires the shared writing tag, including related links in other articles. The next request fetches fresh data. Reload open pages to see changes. If an event is missed, cached entries refresh on access after 60 seconds and expire after 120 seconds.
+
+Run `pnpm test:e2e --project=publishing --no-deps` after a build to simulate publication, revision and unpublishing with local fixtures and a temporary test key. This does not contact the webhook service or write to Sanity.
 
 ## First publishing test
 

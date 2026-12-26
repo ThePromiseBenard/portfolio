@@ -412,6 +412,16 @@ export type ARTICLE_QUERY_RESULT = {
   sharingImage: ArticleImage | null;
 } | null;
 
+// Source: src/sanity/queries.ts
+// Variable: RELATED_QUERY
+// Query: *[_type == "article" && defined(slug.current) && defined(publishedAt)][_id in $ids]{  _id, title, "slug": slug.current, category}
+export type RELATED_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -420,6 +430,7 @@ declare global {
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc)[0...3]{_id, title, "slug": slug.current, category}': RECENT_QUERY_RESULT;
     'defined(*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]._id)': EXISTS_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{\n  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags, relatedProjects,\n  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{\n    _id, title, "slug": slug.current, category\n  },\n  "seoTitle": coalesce(seo.title, title),\n  "description": coalesce(seo.description, summary),\n  "sharingImage": coalesce(seo.image, cover)\n}': ARTICLE_QUERY_RESULT;
+    '*[_type == "article" && defined(slug.current) && defined(publishedAt)][_id in $ids]{\n  _id, title, "slug": slug.current, category\n}': RELATED_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
