@@ -8,6 +8,8 @@ Keep the biography, experience, project case studies and printable CV in typed l
 
 ## Phase two
 
+The [initial article schema](../src/sanity/article.ts) includes the title, URL slug, summary, body and first publication date. The remaining fields and public reading experience below are planned. The Studio uses its own root layout so the site's typography and controls stay out of the editor.
+
 Use Sanity Studio at `/studio` for articles. Keep the editor and its dependencies separate from public routes. A visitor should be able to read a published article without signing in. Only authorized editors should see drafts.
 
 | Article field           | Contract                                                                                                                               |

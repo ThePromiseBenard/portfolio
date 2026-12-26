@@ -1,4 +1,7 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "@playwright/test";
+
+loadEnvConfig(process.cwd());
 
 const baseURL = "http://127.0.0.1:3197";
 
