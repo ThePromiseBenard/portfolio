@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import shared from "@/components/portfolio/sections.module.css";
 import { community, education, experience, tools } from "@/content/career";
@@ -6,11 +6,7 @@ import { profile } from "@/content/profile";
 import { PrintButton } from "./print-button";
 import styles from "./cv.module.css";
 
-export const metadata: Metadata = {
-  title: "CV",
-  description:
-    "Promise Benard Augustine’s experience in software engineering, education and community work.",
-};
+export const metadata = pageMetadata("/cv");
 
 export default function CV() {
   return (

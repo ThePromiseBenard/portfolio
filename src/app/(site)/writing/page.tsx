@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pages } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Opening } from "@/components/portfolio/opening";
@@ -9,14 +10,7 @@ import { profile } from "@/content/profile";
 import { categories, categoryName } from "@/sanity/categories";
 import { getArchive } from "@/sanity/published";
 
-const description =
-  "On building software, teaching people to code and the physics I keep coming back to.";
-
-export const metadata: Metadata = {
-  title: "Writing",
-  description,
-  openGraph: { title: `Writing · ${profile.name}`, description, type: "website" },
-};
+export const metadata = pageMetadata("/writing");
 
 type Props = Pick<PageProps<"/writing">, "searchParams">;
 
@@ -24,7 +18,7 @@ export default function Writing({ searchParams }: Props) {
   return (
     <>
       <Opening section="writing" label={`Essays by ${profile.name}`} title={<em>Writing.</em>}>
-        {description}
+        {pages["/writing"].description}
       </Opening>
       <Suspense
         fallback={

@@ -1,22 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { Contact } from "@/components/portfolio/sections";
 import { profile } from "@/content/profile";
+import { pages, siteUrl, siteDescription } from "@/lib/site";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 import { Appearance } from "./appearance";
 import { Navigation } from "./navigation";
 import styles from "./site.module.css";
 
+export const viewport: Viewport = { themeColor: "#121219" };
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl("/")),
+  authors: [{ name: profile.name, url: siteUrl("/about") }],
   title: {
-    default: `${profile.name} · ${profile.title}`,
+    default: pages["/"].title,
     template: `%s · ${profile.name}`,
   },
-  description:
-    "Promise Benard is a software engineer in Nigeria who builds interfaces and APIs and teaches web development.",
+  description: siteDescription,
 };
 
 // Apply saved colours before first paint, without making public routes depend on cookies.
@@ -47,7 +51,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             Skip to content
           </a>
           <header className={styles.bar}>
-            <Link href="/" aria-label={`${profile.name}, home`} className={styles.monogram}>
+            <Link
+              href="/"
+              aria-label={`pb · ${profile.name}, home`}
+              className={styles.monogram}
+            >
               pb
             </Link>
             <Navigation />
@@ -62,6 +70,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <a href={profile.github}>GitHub</a>
             <a href={profile.linkedin}>LinkedIn</a>
             <a href={profile.youtube}>YouTube</a>
+            <a href="/rss.xml" type="application/rss+xml">
+              RSS
+            </a>
           </footer>
         </div>
       </body>

@@ -96,7 +96,7 @@ const documents = [
     "An echo in the stairwell",
     "physics",
     "2026-01-01",
-    "How to measure the height of a stairwell with a microphone.",
+    "How to measure a stairwell with a microphone & a timer in <10 minutes.",
   ),
   latest,
   { ...latest, _id: "unpublished", slug: { current: "unpublished" }, publishedAt: undefined },

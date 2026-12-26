@@ -40,7 +40,7 @@ Choose one category from Engineering, Interface design, Performance, Physics or 
 
 Add related articles and [portfolio projects](../src/content/projects.ts). An article cannot link to itself or repeat a related item.
 
-Optionally override the search title, description and sharing image. The public pages use the article title, summary and cover when the corresponding overrides are blank.
+Optionally override the search title, description and sharing image. The public pages use the article title, summary and cover when the corresponding overrides are blank. Without a sharing image or cover, the site generates a Portrait card from the published search title and category.
 
 ### Preview an article
 
@@ -56,7 +56,9 @@ The homepage shows up to three recent essays below selected work. The [writing a
 
 Each essay lives at `/writing/<slug>`. Dates use Lagos time. The reader uses the same reading-time estimate and equation renderer as Studio. Related essays link to published articles. Related projects link to their case studies at `/work/<slug>`. If Sanity cannot be reached, the archive offers a retry and the rest of the portfolio remains available.
 
-The [public client](../src/sanity/public-client.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective and no token. Only detail pages request article bodies. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. This check always bypasses the cache.
+The [public client](../src/sanity/public-client.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective and no token. The archive, RSS feed and sitemap read summaries. The essay page and its generated sharing card reuse the same article query. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. This check always bypasses the cache.
+
+The [RSS feed](http://localhost:3333/rss.xml) lists titles, summaries, categories and first publication dates. The [sitemap](http://localhost:3333/sitemap.xml) includes public portfolio pages, case studies and published essays. Category filters use the main Writing URL as their canonical address. Set `SITE_URL` before building for a new domain.
 
 ## Signed webhook setup
 
@@ -77,7 +79,7 @@ For a hosted site with a public HTTPS origin, configure one [Sanity webhook](htt
 }
 ```
 
-The handler verifies the signature, a five-minute timestamp window, project and dataset. A published article change expires the shared writing tag, including related links in other articles. The next request fetches fresh data. Reload open pages to see changes. If an event is missed, cached entries refresh on access after 60 seconds and expire after 120 seconds.
+The handler verifies the signature, a five-minute timestamp window, project and dataset. A published article change expires the shared writing tag, including related links, RSS, the sitemap and generated essay cards. The next request fetches fresh data. Reload open pages to see changes. If an event is missed, cached entries refresh on access after 60 seconds and expire after 120 seconds.
 
 Run `pnpm test:e2e --project=publishing --no-deps` after a build to simulate publication, revision and unpublishing with local fixtures and a temporary test key. This does not contact the webhook service or write to Sanity.
 
@@ -93,6 +95,6 @@ Use a clearly labelled test article in the development dataset. Published develo
 | Publish again                       | The revision becomes the published version.                          | The revision replaces the old version on all three pages. The URL and first publication date stay the same.                 |
 | Unpublish                           | The revised draft remains available to its author.                   | The URL returns 404 again. The essay disappears from both lists, including previously cached responses.                     |
 
-The local production-build check used the development dataset and locally signed webhook requests. It verified the stored draft through the Sanity CLI and the Studio preview component. Hosted webhook delivery and the signed-in browser interaction are separate checks. Include the sitemap and RSS feed when those routes exist.
+The local production-build check used the development dataset and locally signed webhook requests. It verified the stored draft through the Sanity CLI and the Studio preview component. Hosted webhook delivery and the signed-in browser interaction are separate checks. Check the feed, sitemap and sharing image after each change. Unpublished essays must leave both XML lists, and their generated cards must return 404.
 
 The [Next.js integration](https://www.sanity.io/docs/nextjs/introduction) and [draft model](https://www.sanity.io/docs/content-lake/drafts-and-versions) are the implementation references.

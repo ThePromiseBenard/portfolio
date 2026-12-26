@@ -28,8 +28,14 @@ test("only fresh, signed publication events refresh every public surface", async
     return result.status();
   }
   async function pages(published = true) {
+    const sitemap = await request.get("/sitemap.xml");
+    expect(sitemap.status()).toBe(200);
+    expect((await sitemap.text()).includes("/writing/publication</loc>")).toBe(published);
+    const card = await request.get("/share/writing/publication");
+    expect(card.status()).toBe(published ? 200 : 404);
+    if (published) expect(card.headers()["content-type"]).toContain("image/png");
     return Promise.all(
-      ["/", "/writing", "/writing/publication"].map(async (url) => {
+      ["/", "/writing", "/writing/publication", "/rss.xml"].map(async (url) => {
         const response = await request.get(url);
         const missing = !published && url === "/writing/publication";
         expect(response.status()).toBe(missing ? 404 : 200);

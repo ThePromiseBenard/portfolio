@@ -1,8 +1,13 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./site.module.css";
+
+function matchBrowserColour() {
+  const colour = getComputedStyle(document.documentElement).backgroundColor;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colour);
+}
 
 const colours = ["Iris", "Graphite", "Apricot", "Rose", "Pollen", "Lake", "Moss", "Blue"];
 
@@ -15,6 +20,7 @@ function Choices() {
     if (key === "portrait") setMode(value);
     else setTint(value);
     document.documentElement.setAttribute(`data-${key}`, value);
+    matchBrowserColour();
     try {
       localStorage.setItem(`pb-${key}`, value);
     } catch {
@@ -54,6 +60,7 @@ function Choices() {
 }
 
 export function Appearance() {
+  useEffect(matchBrowserColour, []);
   return (
     <Popover.Root>
       <Popover.Trigger

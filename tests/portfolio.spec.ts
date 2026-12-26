@@ -38,6 +38,7 @@ test("main navigation, keyboard dismissal and contact work across the public sit
     "GitHub",
     "LinkedIn",
     "YouTube",
+    "RSS",
   ]);
 });
 

@@ -34,6 +34,7 @@
     "styled-components": "6.7.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@next/env": "16.5.3",
     "@playwright/test": "1.66.1",
     "@sanity/validation": "7.1.0",

@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import shared from "@/components/portfolio/sections.module.css";
 import styles from "@/components/writing/reader.module.css";
+import { StructuredData } from "@/components/portfolio/structured-data";
+import { studyMetadata, person } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site";
 import { caseStudies } from "@/content/career";
 
 type Props = PageProps<"/work/[slug]">;
@@ -20,14 +23,22 @@ async function getStudy({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { name, summary } = await getStudy(props);
-  return { title: name, description: summary };
+  return studyMetadata(await getStudy(props));
 }
 
 export default async function CaseStudy(props: Props) {
-  const { title, name, dates, role, summary, sections } = await getStudy(props);
+  const { slug, title, name, dates, role, summary, sections } = await getStudy(props);
   return (
     <div className={styles.viewport}>
+      <StructuredData
+        data={{
+          "@type": "CreativeWork",
+          name: title,
+          author: person,
+          url: siteUrl(`/work/${slug}`),
+          description: summary,
+        }}
+      />
       <article className={styles.reader}>
         <header>
           <Link href="/work" className={shared.link}>

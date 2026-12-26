@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
+import { pages } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Opening } from "@/components/portfolio/opening";
 import shared from "@/components/portfolio/sections.module.css";
 import { caseStudies } from "@/content/career";
 import styles from "./work.module.css";
 
-const description =
-  "Four projects in payments, wellness, public services and AI. I worked on the interfaces, the APIs behind them and the tools we used to ship them.";
-
-export const metadata: Metadata = { title: "Work", description };
+export const metadata = pageMetadata("/work");
 
 export default function Work() {
   return (
@@ -22,7 +20,7 @@ export default function Work() {
           </>
         }
       >
-        {description}
+        {pages["/work"].description}
       </Opening>
       <div className={styles.index}>
         {caseStudies.map(({ slug, name, dates, title, summary }) => (

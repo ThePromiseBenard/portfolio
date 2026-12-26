@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { StructuredData } from "@/components/portfolio/structured-data";
+import { pages, siteUrl } from "@/lib/site";
+import { pageMetadata, person } from "@/lib/metadata";
 import Link from "next/link";
 import { Opening } from "@/components/portfolio/opening";
 import { SelectedWork } from "@/components/portfolio/sections";
@@ -8,14 +10,14 @@ import { profile } from "@/content/profile";
 import { Timeline } from "./timeline";
 import styles from "./about.module.css";
 
-const description =
-  "I started in physics, learned to build websites and found myself teaching along the way.";
-
-export const metadata: Metadata = { title: "About", description };
+export const metadata = pageMetadata("/about");
 
 export default function About() {
   return (
     <>
+      <StructuredData
+        data={{ "@type": "ProfilePage", url: siteUrl("/about"), mainEntity: person }}
+      />
       <Opening
         section="about"
         label={`About · ${profile.name}`}
@@ -25,7 +27,7 @@ export default function About() {
           </>
         }
       >
-        {description} Pick a year to read the story.
+        {pages["/about"].description} Pick a year to read the story.
       </Opening>
       <Timeline years={milestones.map(({ year, title }) => ({ year, title }))}>
         {milestones.map(({ year, title, story, project }) => (
