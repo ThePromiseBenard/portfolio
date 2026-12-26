@@ -81,14 +81,18 @@ The handler verifies the signature, a five-minute timestamp window, project and 
 
 Run `pnpm test:e2e --project=publishing --no-deps` after a build to simulate publication, revision and unpublishing with local fixtures and a temporary test key. This does not contact the webhook service or write to Sanity.
 
-## First publishing test
+## Publishing verification
 
-Use an unpublished sample in a development dataset. The prototype articles have not been approved for publication.
+Use a clearly labelled test article in the development dataset. Published development articles are publicly readable. Keep the prototype essays unpublished. Use a fresh signed-out browser for each public check and keep the same application build running throughout.
 
-1. Write a draft, reload the editor, then open the authenticated preview with the real article typography.
-2. In a signed-out session verify that the URL returns 404 and the draft is absent from the homepage, writing index, metadata, sitemap and RSS wherever those outputs exist.
-3. Publish in the development dataset and check the detail page and lists without rebuilding the app.
-4. Edit the draft. Confirm readers still see the previous published text until the editor republishes.
-5. Unpublish and verify removal from every public surface, including previously cached pages.
+| Action                              | Check in Studio                                                      | Check as a visitor                                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Save a draft and reopen it          | Preview shows the saved title, body, equation, code and callout.     | The URL returns 404 with `noindex` and `no-store`. The homepage and archive omit the essay.                                 |
+| Publish                             | The desk shows one published article.                                | Both lists link to the essay. Its title, body, date and sharing metadata match the published version.                       |
+| Edit the title, body and SEO fields | The desk shows unpublished edits. Preview shows the revised article. | The first version remains visible, even after refreshing the cache. No draft text appears in the response HTML or metadata. |
+| Publish again                       | The revision becomes the published version.                          | The revision replaces the old version on all three pages. The URL and first publication date stay the same.                 |
+| Unpublish                           | The revised draft remains available to its author.                   | The URL returns 404 again. The essay disappears from both lists, including previously cached responses.                     |
+
+The local production-build check used the development dataset and locally signed webhook requests. It verified the stored draft through the Sanity CLI and the Studio preview component. Hosted webhook delivery and the signed-in browser interaction are separate checks. Include the sitemap and RSS feed when those routes exist.
 
 The [Next.js integration](https://www.sanity.io/docs/nextjs/introduction) and [draft model](https://www.sanity.io/docs/content-lake/drafts-and-versions) are the implementation references.

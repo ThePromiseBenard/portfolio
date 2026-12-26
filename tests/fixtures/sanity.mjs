@@ -114,14 +114,27 @@ globalThis.fetch = async function (input, init) {
   const perspective = url.searchParams.get("perspective");
   if (perspective !== "published")
     throw new Error("The public reader must request published content");
-  const dataset = documents.filter((d) => !d._id.startsWith("drafts."));
+  const versions = [...documents];
   const fixture = "test-results/publication.json";
   if (existsSync(fixture)) {
-    const { title } = JSON.parse(readFileSync(fixture, "utf8"));
-    dataset.push(
-      essay("publication", title, "physics", "2026-03-01", "A local publishing test."),
+    const { title, draftTitle } = JSON.parse(readFileSync(fixture, "utf8"));
+    const article = essay(
+      "publication",
+      title,
+      "physics",
+      "2026-03-01",
+      "A local publishing test.",
     );
+    if (title) versions.push(article);
+    if (draftTitle)
+      versions.push({
+        ...article,
+        _id: "drafts.publication",
+        title: draftTitle,
+        seo: { title: "Private search title", description: "Private description" },
+      });
   }
+  const dataset = versions.filter((d) => !d._id.startsWith("drafts."));
   const result = await (await evaluate(parse(query), { dataset, params })).get();
   return Response.json({ query, result, ms: 1 });
 };

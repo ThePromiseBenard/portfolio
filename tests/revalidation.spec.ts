@@ -27,23 +27,41 @@ test("only fresh, signed publication events refresh every public surface", async
     });
     return result.status();
   }
-  async function pages() {
+  async function pages(published = true) {
     return Promise.all(
       ["/", "/writing", "/writing/publication"].map(async (url) => {
         const response = await request.get(url);
-        expect(response.status()).toBe(200);
-        return response.text();
+        const missing = !published && url === "/writing/publication";
+        expect(response.status()).toBe(missing ? 404 : 200);
+        const html = await response.text();
+        expect(html).not.toContain("Private search title");
+        expect(html).not.toContain("Private description");
+        if (missing) {
+          expect(response.headers()["cache-control"]).toContain("no-store");
+          expect(html).toContain('name="robots" content="noindex"');
+        }
+        return html;
       }),
     );
   }
 
   try {
-    for (const url of ["/", "/writing"]) {
-      expect(await (await request.get(url)).text()).not.toContain("First edition");
-    }
+    writeFileSync(fixture, JSON.stringify({ draftTitle: "First edition" }));
+    for (const html of await pages(false)) expect(html).not.toContain("First edition");
     writeFileSync(fixture, JSON.stringify({ title: "First edition" }));
     expect(await send()).toBe(200);
     for (const html of await pages()) expect(html).toContain("First edition");
+
+    // Force a fresh read while a draft and the previous publication share one slug.
+    writeFileSync(
+      fixture,
+      JSON.stringify({ title: "First edition", draftTitle: "Revised edition" }),
+    );
+    expect(await send()).toBe(200);
+    for (const html of await pages()) {
+      expect(html).toContain("First edition");
+      expect(html).not.toContain("Revised edition");
+    }
 
     writeFileSync(fixture, JSON.stringify({ title: "Revised edition" }));
     expect(await send(event, Date.now(), key + "-other")).toBe(401);
@@ -55,16 +73,16 @@ test("only fresh, signed publication events refresh every public surface", async
     for (const html of await pages()) expect(html).toContain("First edition");
 
     expect(await send()).toBe(200);
-    for (const html of await pages()) expect(html).toContain("Revised edition");
+    for (const html of await pages()) {
+      expect(html).toContain("Revised edition");
+      expect(html).not.toContain("First edition");
+    }
 
-    rmSync(fixture);
+    // Sanity keeps the draft after unpublishing.
+    writeFileSync(fixture, JSON.stringify({ draftTitle: "Revised edition" }));
     expect((await request.get("/writing/publication")).status()).toBe(404);
     expect(await send()).toBe(200);
-    for (const url of ["/", "/writing", "/writing/publication"]) {
-      const response = await request.get(url);
-      expect(response.status()).toBe(url === "/writing/publication" ? 404 : 200);
-      expect(await response.text()).not.toContain("Revised edition");
-    }
+    for (const html of await pages(false)) expect(html).not.toContain("Revised edition");
   } finally {
     rmSync(fixture, { force: true });
   }
