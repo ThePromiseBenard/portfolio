@@ -1,29 +1,8 @@
-import { renderToString } from "katex";
+import { typeset, renderFormula } from "../lib/formula";
 import { defineField, defineType, type PreviewProps, type TextInputProps } from "sanity";
 
 function EquationIcon() {
   return <span aria-hidden="true">∑</span>;
-}
-
-function typeset(source: string) {
-  if (!source.trim() || source.length > 2000) return null;
-  try {
-    return renderToString(source, {
-      trust: false,
-      throwOnError: true,
-      strict: "error",
-      maxExpand: 500,
-      maxSize: 10,
-    });
-  } catch {
-    return null;
-  }
-}
-
-function renderFormula(source: string) {
-  const html = typeset(source);
-  // The only markup here is KaTeX output with trusted commands disabled.
-  return html ? <span dangerouslySetInnerHTML={{ __html: html }} /> : null;
 }
 
 function EquationInput(props: TextInputProps) {

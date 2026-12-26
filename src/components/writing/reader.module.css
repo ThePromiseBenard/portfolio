@@ -1,0 +1,253 @@
+.reader {
+  max-width: 684px;
+  margin-inline: auto;
+  padding: clamp(32px, 5.7vw, 76px) 0 88px;
+  overflow-wrap: anywhere;
+}
+.reader h1 {
+  font-size: clamp(42px, 5.5vw, 65px);
+  line-height: 1.09;
+  letter-spacing: -0.036em;
+  margin: 25px 0;
+  font-weight: 480;
+  text-wrap: balance;
+}
+.byline,
+.byline > span {
+  display: flex;
+  gap: 6px 18px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.byline {
+  color: var(--faint);
+  font: 480 14px/1.45 var(--sans);
+  margin-bottom: 38px;
+}
+.byline a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.lead {
+  font: italic 430 clamp(21px, 3vw, 24px)/1.48 var(--display);
+  color: var(--faint);
+  text-wrap: pretty;
+  margin-bottom: 38px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--line);
+}
+.body {
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.66;
+  text-wrap: pretty;
+}
+.body > * {
+  margin-block: 0;
+}
+.body > * + * {
+  margin-top: 1.05em;
+}
+.body :is(h2, h3) {
+  margin-top: 1.65em;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.body :is(h2, h3) + * {
+  margin-top: 0.6em;
+}
+.body :is(ul, ol) {
+  padding-left: 1.3em;
+}
+.body li + li {
+  margin-top: 0.4em;
+}
+.body li::marker {
+  color: var(--accent);
+}
+.body a,
+.end section a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.body blockquote {
+  margin-inline: 0;
+  border-left: 2px solid var(--accent);
+  padding-inline-start: 1.2em;
+  font: italic 430 1.1em/1.5 var(--display);
+}
+.image,
+.video,
+.callout,
+.code,
+.body blockquote {
+  margin-block: clamp(28px, 4vw, 40px);
+}
+.image img,
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 10px;
+}
+.video {
+  aspect-ratio: 16/9;
+  background: var(--panel);
+}
+.image figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font: 450 14px/1.5 var(--sans);
+  color: var(--faint);
+}
+.callout {
+  padding: 20px 24px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 10px;
+  font-size: 0.95em;
+  white-space: pre-line;
+}
+.callout strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font: 500 15px/1.5 var(--sans);
+  text-transform: capitalize;
+}
+
+.body :not(pre) > code {
+  padding: 0.14em 0.32em;
+  font: 400 0.78em/1.5 var(--mono);
+  border-radius: 4px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.code {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.code figcaption {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 20px;
+  gap: 10px;
+  color: var(--faint);
+  font: 400 13px/1.5 var(--mono);
+}
+.code button {
+  min-height: var(--control-height);
+  padding-inline: 18px;
+  color: var(--accent);
+  font: 500 14px var(--sans);
+  white-space: nowrap;
+}
+.code :focus-visible {
+  outline-offset: -4px;
+}
+.code pre {
+  margin: 0;
+  overflow-x: auto;
+  padding-block: 16px;
+  font: 400 14px/1.75 var(--mono);
+  tab-size: 2;
+  white-space: pre;
+  text-wrap: nowrap;
+}
+.code pre code {
+  font: inherit;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+.code pre span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+.code pre :global(.line) {
+  display: inline-block;
+  width: 100%;
+  padding-inline: 20px;
+}
+.code [data-highlighted] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+.inlineMath :global(.katex),
+.equation :global(.katex) {
+  font-size: 1.05em;
+}
+.inlineMath {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+.equation {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.equation :global(.katex-display) {
+  width: max-content;
+  min-width: 100%;
+  margin-block: 0.5em;
+}
+.end {
+  border-top: 1px solid var(--line);
+  margin-top: 54px;
+  padding-top: 26px;
+  font: 450 15px/1.6 var(--sans);
+}
+.end p {
+  margin-bottom: 12px;
+  color: var(--faint);
+}
+.end span {
+  margin-left: 12px;
+  color: var(--ink);
+}
+.end section {
+  margin: 36px 0 22px;
+}
+.end h2 {
+  margin-bottom: 14px;
+}
+.end section a {
+  display: block;
+  padding: 8px 0;
+  font: 450 21px/1.4 var(--display);
+}
+@media (hover: hover) and (pointer: fine) {
+  .reader a:hover,
+  .code button:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+@media (max-width: 680px) {
+  .reader h1 {
+    margin: 18px 0 22px;
+    font-size: clamp(34px, 9vw, 48px);
+  }
+  .byline,
+  .byline > span {
+    gap: 6px 13px;
+  }
+  .byline {
+    margin-bottom: 26px;
+  }
+  .lead {
+    padding-bottom: 26px;
+    margin-bottom: 28px;
+  }
+  .code pre {
+    font-size: 13px;
+  }
+  .callout {
+    padding: 16px 18px;
+  }
+}

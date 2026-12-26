@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Wave } from "@/components/portrait/wave";
+import { PublicationDate } from "@/components/writing/date";
+import styles from "@/components/writing/writing.module.css";
+import { profile } from "@/content/profile";
+import { categories, categoryName } from "@/sanity/categories";
+import { getArchive } from "@/sanity/published";
+
+const description =
+  "On building software, teaching people to code and the physics I keep coming back to.";
+
+export const metadata: Metadata = {
+  title: "Writing",
+  description,
+  openGraph: { title: `Writing · ${profile.name}`, description, type: "website" },
+};
+
+type Props = Pick<PageProps<"/writing">, "searchParams">;
+
+export default function Writing({ searchParams }: Props) {
+  return (
+    <>
+      <header className={styles.opening}>
+        <div>
+          <p className={styles.label}>Essays by {profile.name}</p>
+          <h1>
+            <em>Writing.</em>
+          </h1>
+          <p className={styles.intro}>{description}</p>
+        </div>
+        <Wave pose={1} className={styles.trace} />
+      </header>
+      <Suspense
+        fallback={
+          <p className={styles.notice} role="status">
+            Loading essays…
+          </p>
+        }
+      >
+        <Archive searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Archive({ searchParams }: Props) {
+  const { category } = await searchParams;
+  const articles = await getArchive();
+  if (!articles.length) {
+    return (
+      <section className={styles.notice}>
+        <h2>No essays published yet.</h2>
+        <p>
+          In the meantime, you can{" "}
+          <a href={profile.youtube}>watch my web development lessons on YouTube</a>.
+        </p>
+      </section>
+    );
+  }
+  const topics = categories.filter((topic) =>
+    articles.some((item) => item.category === topic.value),
+  );
+  const selected = topics.length > 1 && topics.find((topic) => topic.value === category);
+  const visible = selected
+    ? articles.filter((item) => item.category === selected.value)
+    : articles;
+  return (
+    <section className={styles.archive} aria-label="Essays">
+      {topics.length > 1 && (
+        <nav className={styles.topics} aria-label="Filter essays by category">
+          <Link scroll={false} href="/writing" aria-current={!selected ? "page" : undefined}>
+            All
+          </Link>
+          {topics.map(({ title, value }) => (
+            <Link
+              scroll={false}
+              key={value}
+              href={{ pathname: "/writing", query: { category: value } }}
+              aria-current={selected && selected.value === value ? "page" : undefined}
+            >
+              {title}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {visible.map((item) => (
+        <article key={item._id} className={styles.entry}>
+          <div className={styles.side}>
+            <span className={styles.label}>{categoryName(item.category)}</span>
+            <PublicationDate value={item.publishedAt} />
+          </div>
+          <div>
+            <h2>
+              <Link href={`/writing/${item.slug}`}>{item.title}</Link>
+            </h2>
+            <p>{item.summary}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}

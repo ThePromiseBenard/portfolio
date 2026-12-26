@@ -1,6 +1,6 @@
 # Portrait reference
 
-Portrait 01 is the reference for the public site. The initial route renders its opening section. Profile links give the buttons working destinations while the Work and About pages are pending. The theme switch changes the current page only. The full appearance menu, site navigation and lower page sections belong to the portfolio build.
+Portrait 01 is the reference for the public site. Home, Writing and individual essays share a header and a light switch. The theme stays selected during navigation within the site and resets on a full reload. Profile links give the buttons working destinations while the Work and About pages are pending.
 
 ## Visual system
 
@@ -18,6 +18,8 @@ Use [tokens.css](../src/app/tokens.css) for shared values and CSS Modules for co
 The desktop container is 1100px including 24px gutters. The opening uses a 54/46 split and 77px of space above it. At 985px tighten the spacing. At 680px and below place the portrait after the introduction. Move its selector above the image on short phones. The 20px gutters at 370px and below keep both actions in reach.
 
 The image frame keeps a 0.77 aspect ratio. Preserve the original top-aligned monochrome crops and slight zoom for Off duty. The waveform is a still drawing derived from the selected photograph's index.
+
+The archive uses the full page width, with category and date beside each title and summary. At 680px and below the metadata sits above the title. The reader limits text to 684px and uses Newsreader at 18–21px. Long code lines and equations scroll within the reading column.
 
 ## Interaction checks
 

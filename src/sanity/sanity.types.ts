@@ -321,10 +321,105 @@ export type DESK_QUERY_RESULT = Array<{
   slug: string;
 }>;
 
+// Source: src/sanity/queries.ts
+// Variable: ARCHIVE_QUERY
+// Query: *[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc){_id, title, "slug": slug.current, category, publishedAt, summary}
+export type ARCHIVE_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+  publishedAt: string;
+  summary: string;
+}>;
+
+// Source: src/sanity/queries.ts
+// Variable: RECENT_QUERY
+// Query: *[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc)[0...3]{_id, title, "slug": slug.current, category}
+export type RECENT_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+}>;
+
+// Source: src/sanity/queries.ts
+// Variable: EXISTS_QUERY
+// Query: defined(*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]._id)
+export type EXISTS_QUERY_RESULT = false | true;
+
+// Source: src/sanity/queries.ts
+// Variable: ARTICLE_QUERY
+// Query: *[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags, relatedProjects,  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{    _id, title, "slug": slug.current, category  },  "seoTitle": coalesce(seo.title, title),  "description": coalesce(seo.description, summary),  "sharingImage": coalesce(seo.image, cover)}
+export type ARTICLE_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+  summary: string;
+  publishedAt: string;
+  _updatedAt: string;
+  body: Array<
+    | ({
+        _key: string;
+      } & ArticleImage)
+    | ({
+        _key: string;
+      } & Callout)
+    | ({
+        _key: string;
+      } & Code)
+    | ({
+        _key: string;
+      } & Equation)
+    | ({
+        _key: string;
+      } & Youtube)
+    | {
+        children?: Array<
+          | ({
+              _key: string;
+            } & Equation)
+          | {
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }
+        >;
+        style?: "blockquote" | "h2" | "h3" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+  >;
+  cover: ArticleImage | null;
+  tags: Array<string> | null;
+  relatedProjects: Array<string> | null;
+  related: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+  }> | null;
+  seoTitle: string;
+  description: string;
+  sharingImage: ArticleImage | null;
+} | null;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '*[_type == "article" && !(_id in path("versions.**"))]{\n  _id, _updatedAt, title, category, "slug": slug.current\n}': DESK_QUERY_RESULT;
+    '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc){_id, title, "slug": slug.current, category, publishedAt, summary}': ARCHIVE_QUERY_RESULT;
+    '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc)[0...3]{_id, title, "slug": slug.current, category}': RECENT_QUERY_RESULT;
+    'defined(*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]._id)': EXISTS_QUERY_RESULT;
+    '*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{\n  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags, relatedProjects,\n  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{\n    _id, title, "slug": slug.current, category\n  },\n  "seoTitle": coalesce(seo.title, title),\n  "description": coalesce(seo.description, summary),\n  "sharingImage": coalesce(seo.image, cover)\n}': ARTICLE_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

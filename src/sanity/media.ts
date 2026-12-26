@@ -1,7 +1,8 @@
 import { ImageIcon } from "@sanity/icons/Image";
 import { PlayIcon } from "@sanity/icons/Play";
 import { defineField, defineType } from "sanity";
-import { nonBlank, youtubeVideoId } from "./validation";
+import { youtubeVideoId } from "../lib/youtube";
+import { nonBlank } from "./validation";
 
 export const articleImage = defineType({
   name: "articleImage",

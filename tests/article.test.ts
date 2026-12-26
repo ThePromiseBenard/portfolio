@@ -5,7 +5,7 @@ import { codeSchema } from "@sanity/code-input";
 import { validateDocument } from "@sanity/validation";
 import { createSchema } from "sanity";
 import { schemaTypes } from "../src/sanity/schema";
-import { youtubeVideoId } from "../src/sanity/validation";
+import { youtubeVideoId } from "../src/lib/youtube";
 
 const schema = createSchema({ name: "portfolio", types: [codeSchema, ...schemaTypes] });
 const date = "2026-01-01T10:00:00Z";

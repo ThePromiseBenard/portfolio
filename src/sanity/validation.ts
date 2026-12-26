@@ -1,5 +1,6 @@
 import { getPublishedId, type ValidationContext } from "sanity";
 import { projects } from "../content/projects";
+import { maxSlugLength, validSlug } from "./slug";
 
 export function nonBlank(value: string | undefined) {
   return value === undefined || !!value.trim() || "Enter text or clear this field.";
@@ -8,11 +9,9 @@ export function nonBlank(value: string | undefined) {
 export function validateSlug(value: { current?: string } | undefined) {
   const slug = value?.current;
   if (!slug) return true; // Sanity checks presence and uniqueness for slug fields.
-  if (slug.length > 96) return "Keep the URL slug to 96 characters or fewer.";
-  return (
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
-    "Use lowercase letters, numbers and single hyphens."
-  );
+  if (slug.length > maxSlugLength)
+    return `Keep the URL slug to ${maxSlugLength} characters or fewer.`;
+  return validSlug(slug) || "Use lowercase letters, numbers and single hyphens.";
 }
 
 export function validateTags(tags: unknown[] | undefined) {
@@ -70,26 +69,6 @@ export function validateBody(blocks: unknown[] | undefined) {
     );
   });
   return hasContent || "Add some content to the article.";
-}
-
-export function youtubeVideoId(value: string | undefined) {
-  if (!value || !URL.canParse(value)) return null;
-  const url = new URL(value);
-  if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-  const host = url.hostname.replace(/^www\./, "");
-  const path = url.pathname.replace(/\/$/, "");
-  let id: string | null = null;
-  if (host === "youtu.be") {
-    id = path.slice(1);
-  } else if (host === "youtube.com" || host === "m.youtube.com") {
-    id =
-      path === "/watch"
-        ? url.searchParams.get("v")
-        : (path.match(/^\/(?:embed|shorts|live)\/([^/]+)$/)?.[1] ?? null);
-  } else if (host === "youtube-nocookie.com" && path.startsWith("/embed/")) {
-    id = path.slice("/embed/".length);
-  }
-  return id && /^[\w-]{11}$/.test(id) ? id : null;
 }
 
 type Publication = { slug?: string; publishedAt?: string };

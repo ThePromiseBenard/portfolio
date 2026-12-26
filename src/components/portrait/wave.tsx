@@ -18,11 +18,11 @@ function trace(index: number, pose: number) {
   return points.join(" ");
 }
 
-export function Wave({ pose }: { pose: number }) {
+export function Wave({ pose, className = styles.wave }: { pose: number; className?: string }) {
   return (
     <svg
       aria-hidden="true"
-      className={styles.wave}
+      className={className}
       viewBox="0 0 660 320"
       stroke="currentColor"
       fill="none"

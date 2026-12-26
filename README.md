@@ -1,6 +1,6 @@
 # Promise Benard
 
-The public homepage includes three biographies and photographs, interference patterns, a light switch, profile links and email contact. Sanity Studio has its own layout at `/studio`. The homepage runs without a Sanity account.
+The homepage includes three portraits and biographies, contact links and the latest published essays. [Writing](http://localhost:3333/writing) collects essays by category. The public site works without a Sanity account. Sanity Studio has its own layout at `/studio`.
 
 ## Local development
 
@@ -15,11 +15,11 @@ Open [localhost:3333](http://localhost:3333). This port uses the existing local 
 
 ## Local Studio
 
-On a fresh checkout, copy [the example settings](.env.example) to `.env.local` before starting Next.js. Restart the dev server after changes. Without the two public identifiers the Studio route returns a 404.
+On a fresh checkout, copy [the example settings](.env.example) to `.env.local` before starting Next.js. Restart the dev server after changes. Without the two public identifiers, the homepage omits recent essays, the archive shows an empty state and Studio and individual essays return 404.
 
 Open [Studio](http://localhost:3333/studio) and use the GitHub account associated with [Promise Benard Portfolio](https://www.sanity.io/manage/project/b21vl1eq). The browser and the CLI sign in separately. Studio uses the development dataset locally. Leave production for the live site. Both datasets are public, so use drafts for work in progress and keep sensitive information out of uploaded files.
 
-Start at the [writing desk](http://localhost:3333/studio/desk) to create an article or find a draft. The [editor](http://localhost:3333/studio/structure) opens the full library. See [Writing in Studio](docs/content.md#writing-in-studio) for the editor fields and publishing rules. Public article pages are still planned.
+Start at the [writing desk](http://localhost:3333/studio/desk) to create an article or find a draft. The [editor](http://localhost:3333/studio/structure) opens the full library. See [Writing in Studio](docs/content.md#writing-in-studio) for the editor fields and [Public reading](docs/content.md#public-reading) for what visitors see.
 
 After editing the schema, run `pnpm studio:validate` and `pnpm studio:typegen`. Include the regenerated [TypeScript definitions](src/sanity/sanity.types.ts) with the schema change. Run `pnpm studio:test` to check sample articles locally. None of these commands publishes content.
 
@@ -33,7 +33,7 @@ pnpm test:e2e
 ```
 
 - `pnpm check` runs ESLint, generates route types, checks TypeScript, verifies formatting and tests the article schema and writing desk. Use `pnpm format` to apply Prettier.
-- Install the Chromium shell once per Playwright version. Tests serve the current production build on loopback port 3197. Rebuild after editing the site.
+- Install the Chromium shell once per Playwright version. Tests serve the current production build on loopback port 3197. Rebuild after editing the site. Build with the public Studio settings to run the full suite. Playwright runs the public queries against [local test articles](tests/fixtures/sanity.mjs) without writing to Sanity.
 - Run `pnpm start` to explore a production build manually.
 
 ## Editing the site

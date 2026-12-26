@@ -40,13 +40,17 @@ Choose one category from Engineering, Interface design, Performance, Physics or 
 
 Add related articles and [portfolio projects](../src/content/projects.ts). An article cannot link to itself or repeat a related item.
 
-Optionally override the search title, description and sharing image. The planned public pages will use the article title, summary and cover when the corresponding overrides are blank.
+Optionally override the search title, description and sharing image. The public pages use the article title, summary and cover when the corresponding overrides are blank.
 
-## Public reading and preview plan
+## Public reading
 
-The public site does not read articles yet. The Studio uses its own root layout to keep editor dependencies separate. Public pages should show published articles to signed-out visitors and restrict previews to authorized editors.
+The homepage shows up to three recent essays below the portrait. The [writing archive](http://localhost:3333/writing) lists published articles newest first, using the document ID to break ties. When two or more categories have articles, readers can filter and share the result, for example `/writing?category=physics`. With no articles, the homepage omits the section and the archive links to the author's lessons.
 
-Use generated query types. Order articles by first publication time with the document ID as a tie-breaker. Fetch summaries for lists and request bodies only for detail pages. Keep preview authorization on the server. Never put draft responses in shared caches. Keep credentials out of public environment variables, logs and source control.
+Each essay lives at `/writing/<slug>`. Dates use Lagos time. The reader uses the same reading-time estimate and equation renderer as Studio. Related essays link to published articles. Related projects use the names in the project list until the case studies have public pages.
+
+The [public client](../src/sanity/published.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective, no token and no shared data cache. Only detail pages request article bodies. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. Studio has a separate root layout.
+
+Authenticated previews are still planned. Keep preview authorization on the server. Never put draft responses in shared caches. Keep credentials out of public environment variables, logs and source control.
 
 ## First publishing test
 

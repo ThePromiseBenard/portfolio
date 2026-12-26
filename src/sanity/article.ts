@@ -13,6 +13,7 @@ import { projects } from "../content/projects";
 import { ArticleInput } from "./article-input";
 import { body } from "./body";
 import { categories, categoryName } from "./categories";
+import { maxSlugLength } from "./slug";
 import {
   nonBlank,
   validateProjects,
@@ -56,7 +57,7 @@ export const article = defineType({
       group: "details",
       type: "slug",
       description: "Generate a short URL from the title before publishing.",
-      options: { source: "title", maxLength: 96 },
+      options: { source: "title", maxLength: maxSlugLength },
       validation: (rule) => rule.required().custom(validateSlug),
     }),
     defineField({

@@ -23,7 +23,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm start --hostname 127.0.0.1 --port 3197",
+    command:
+      "node --import ./tests/fixtures/sanity.mjs ./node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3197",
     url: baseURL,
     reuseExistingServer: false,
   },
