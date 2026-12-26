@@ -7,6 +7,7 @@ const baseURL = "http://127.0.0.1:3197";
 
 export default defineConfig({
   testDir: "./tests",
+  testMatch: "**/*.spec.ts",
   forbidOnly: !!process.env.CI,
   use: { baseURL, trace: "retain-on-failure" },
   projects: [

@@ -6,22 +6,35 @@ The [profile module](../src/content/profile.ts) owns the name, public contact ad
 
 Keep the biography, experience, project case studies and printable CV in typed local modules as those pages are built. Share the experience records between About and CV. Each project gets one stable slug, company, date range, role, title, summary and case study. Build the project index and detail pages from the same records.
 
-## Phase two
+## Writing in Studio
 
-The [initial article schema](../src/sanity/article.ts) includes the title, URL slug, summary, body and first publication date. The remaining fields and public reading experience below are planned. The Studio uses its own root layout so the site's typography and controls stay out of the editor.
+Open [Studio](http://localhost:3333/studio) and sign in with GitHub. The local editor uses the development dataset. Sanity saves changes as drafts, so you can leave fields incomplete while you write. The [article schema](../src/sanity/article.ts) checks these fields before you publish.
 
-Use Sanity Studio at `/studio` for articles. Keep the editor and its dependencies separate from public routes. A visitor should be able to read a published article without signing in. Only authorized editors should see drafts.
+### Article
 
-| Article field           | Contract                                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Title, slug, summary    | Required before publishing. Validate unique, lowercase URL slugs and retain the original URL if a title changes.                       |
-| Published date          | Require an explicit date for initial publication. Preserve it across edits. Use it for ordering with the document ID as a tie-breaker. |
-| Body                    | Portable Text with paragraphs, headings below H1, lists, links, quotes, images, code with language and mathematical expressions.       |
-| Cover and inline images | Require alternative text for meaningful images. Keep captions optional.                                                                |
-| Topics and related work | Use stable topic values, article references and verified local project slugs.                                                          |
-| Search and sharing      | Default to the title, summary and cover. Permit overrides for search and social previews.                                              |
+Enter a title, a unique URL slug, a summary and a body. Generate the slug from the title or use up to 96 lowercase letters, digits and single hyphens. Set **First published** to the original publication time. This field does not schedule publication. While a published version exists, Studio checks that edits keep its slug and date, even if the title changes.
 
-Let Sanity own draft and publication state. Use generated query types once the schema exists. Fetch summaries for lists and request bodies only for detail pages. Keep preview authorization on the server. Never put draft responses in shared caches. Keep credentials out of public environment variables, logs and source control.
+Use the body editor for paragraphs, headings, subheadings, quotes, lists, links and inline code. It also supports the following inserts.
+
+- **Code block** — Choose a language for syntax highlighting. Add an optional filename and click line numbers to highlight specific lines.
+- **Equation** — Enter LaTeX without dollar signs, such as `f = \frac{1}{T}`. KaTeX previews the expression as you type. Use an inline equation in a sentence or insert a separate block.
+- **Image** — Add alternative text to every image, including optional covers and sharing images. Captions are optional. Set a hotspot to preserve the subject when cropping.
+- **Callout** — Choose Note, Tip or Warning and enter the text.
+- **YouTube video** — Paste an HTTPS watch, share, Shorts, live or embed link for a single video and supply a title for the player.
+
+### Topics and links
+
+Choose one category from Engineering, Interface design, Performance, Physics or Teaching. Add optional tags, related articles and [portfolio projects](../src/content/projects.ts). Tags must be distinct even when capitalisation differs. An article cannot link to itself or repeat a related item.
+
+### Search and sharing
+
+Optionally override the search title, description and sharing image. The planned public pages will use the article title, summary and cover when the corresponding overrides are blank.
+
+## Public reading and preview plan
+
+The public site does not read articles yet. The Studio uses its own root layout to keep editor dependencies separate. Public pages should show published articles to signed-out visitors and restrict previews to authorized editors.
+
+Use generated query types. Order articles by first publication time with the document ID as a tie-breaker. Fetch summaries for lists and request bodies only for detail pages. Keep preview authorization on the server. Never put draft responses in shared caches. Keep credentials out of public environment variables, logs and source control.
 
 ## First publishing test
 

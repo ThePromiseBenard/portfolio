@@ -1,8 +1,9 @@
 "use client";
 
+import { codeInput } from "@sanity/code-input";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
-import { article } from "./src/sanity/article";
+import { schemaTypes } from "./src/sanity/schema";
 import { dataset, projectId } from "./src/sanity/project";
 
 export default defineConfig({
@@ -10,6 +11,6 @@ export default defineConfig({
   dataset,
   basePath: "/studio",
   title: "Promise Benard Portfolio",
-  plugins: [structureTool()],
-  schema: { types: [article] },
+  plugins: [structureTool(), codeInput()],
+  schema: { types: schemaTypes },
 });

@@ -9,6 +9,7 @@ export default defineConfig([
     ".agents/**",
     ".next/**",
     "next-env.d.ts",
+    "src/sanity/sanity.types.ts",
     "out/**",
     "build/**",
     "playwright-report/**",

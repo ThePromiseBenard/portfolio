@@ -1,0 +1,5 @@
+.studio [data-equation-preview] {
+  overflow-x: auto;
+  padding-block: 1rem;
+  text-align: center;
+}

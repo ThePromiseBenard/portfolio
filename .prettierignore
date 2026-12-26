@@ -6,3 +6,4 @@ pnpm-lock.yaml
 skills-lock.json
 promise.html
 public/font-licenses.txt
+src/sanity/sanity.types.ts
