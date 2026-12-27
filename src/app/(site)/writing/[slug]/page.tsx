@@ -6,7 +6,12 @@ import { CodeBlock } from "@/components/writing/code-block";
 import { ArticleReader } from "@/components/writing/reader";
 import { StructuredData } from "@/components/portfolio/structured-data";
 import { essayMetadata, essaySchema } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site";
 import { getArticle } from "@/sanity/published";
+
+// Let the server deliver the essay in the initial HTML, including to readers
+// who cannot run the script that replaces a streamed loading shell.
+export const instant = false;
 
 const components = articleComponents(CodeBlock);
 
@@ -26,7 +31,11 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <>
       <StructuredData data={essaySchema(slug, article)} />
-      <ArticleReader article={article} components={components} />
+      <ArticleReader
+        article={article}
+        components={components}
+        shareUrl={siteUrl(`/writing/${slug}`)}
+      />
     </>
   );
 }

@@ -352,7 +352,7 @@ export type EXISTS_QUERY_RESULT = false | true;
 
 // Source: src/sanity/queries.ts
 // Variable: ARTICLE_QUERY
-// Query: *[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags, relatedProjects,  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{    _id, title, "slug": slug.current, category  },  "seoTitle": coalesce(seo.title, title),  "description": coalesce(seo.description, summary),  "sharingImage": coalesce(seo.image, cover)}
+// Query: *[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags, relatedProjects,  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{    _id, title, "slug": slug.current, category  },  "suggestions": *[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current != $slug]    | order((category == ^.category) desc, publishedAt desc, _id asc)[0...2]{      _id, title, "slug": slug.current, category    },  "seoTitle": coalesce(seo.title, title),  "description": coalesce(seo.description, summary),  "sharingImage": coalesce(seo.image, cover)}
 export type ARTICLE_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -409,6 +409,12 @@ export type ARTICLE_QUERY_RESULT = {
     slug: string;
     category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
   }> | null;
+  suggestions: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+  }>;
   seoTitle: string;
   description: string;
   sharingImage: ArticleImage | null;
@@ -431,7 +437,7 @@ declare global {
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc){_id, title, "slug": slug.current, category, publishedAt, summary}': ARCHIVE_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc)[0...3]{_id, title, "slug": slug.current, category}': RECENT_QUERY_RESULT;
     'defined(*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]._id)': EXISTS_QUERY_RESULT;
-    '*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{\n  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags, relatedProjects,\n  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{\n    _id, title, "slug": slug.current, category\n  },\n  "seoTitle": coalesce(seo.title, title),\n  "description": coalesce(seo.description, summary),\n  "sharingImage": coalesce(seo.image, cover)\n}': ARTICLE_QUERY_RESULT;
+    '*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{\n  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags, relatedProjects,\n  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{\n    _id, title, "slug": slug.current, category\n  },\n  "suggestions": *[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current != $slug]\n    | order((category == ^.category) desc, publishedAt desc, _id asc)[0...2]{\n      _id, title, "slug": slug.current, category\n    },\n  "seoTitle": coalesce(seo.title, title),\n  "description": coalesce(seo.description, summary),\n  "sharingImage": coalesce(seo.image, cover)\n}': ARTICLE_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)][_id in $ids]{\n  _id, title, "slug": slug.current, category\n}': RELATED_QUERY_RESULT;
   }
 }

@@ -32,6 +32,16 @@ function essay(slug, title, category, date, summary) {
   };
 }
 
+function paragraph(_key, text, style = "normal") {
+  return {
+    _key,
+    _type: "block",
+    style,
+    markDefs: [],
+    children: [{ _key: "text", _type: "span", marks: [], text }],
+  };
+}
+
 const latest = essay(
   "tuning-fork",
   "What a tuning fork leaves behind",
@@ -40,7 +50,22 @@ const latest = essay(
   "An experiment with a tuning fork, a wooden table and a phone microphone.",
 );
 latest.body.push(
+  paragraph("pitch", "A steady pitch", "h2"),
+  paragraph(
+    "sound",
+    "The fork moves the air, but the table moves much more of it. The note becomes louder as soon as the handle touches the wood. Its pitch stays the same.",
+  ),
+  paragraph("cycle", "Measuring a cycle", "h3"),
+  paragraph(
+    "wave",
+    "Record the sound and find two neighbouring peaks. Their distance in time is the period of the wave. A shorter period means a higher frequency.",
+  ),
   { _key: "period", _type: "equation", latex: "f = \\frac{1}{T}" },
+  paragraph("calculation", "From period to frequency", "h2"),
+  paragraph(
+    "units",
+    "Count the cycles in a second. For a concert A, one cycle takes just over two milliseconds.",
+  ),
   {
     _key: "example",
     _type: "code",
@@ -50,6 +75,11 @@ latest.body.push(
     highlightedLines: [2],
   },
   { _key: "tip", _type: "callout", kind: "tip", text: "Try a hollow table next." },
+  paragraph("listen", "A second listen", "h2"),
+  paragraph(
+    "compare",
+    "Repeat the recording without the table. Compare the height of the peaks and the time between them. Which one changed?",
+  ),
   {
     _key: "video",
     _type: "youtube",
@@ -71,6 +101,19 @@ latest.body.push({
   _key: "diagram",
   caption: "The fork rests on the table.",
 });
+latest.body.push(
+  paragraph("further", "Measuring a cycle", "h3"),
+  paragraph(
+    "average",
+    "For a better estimate, take a few consecutive readings and average the periods before calculating frequency.",
+  ),
+  {
+    _key: "average-period",
+    _type: "equation",
+    latex:
+      "T_{avg} = \\frac{T_1 + T_2 + T_3 + T_4 + T_5 + T_6 + T_7 + T_8 + T_9 + T_{10}}{10}",
+  },
+);
 latest.relatedArticles = ["trace", "missing", "unpublished"].map((_ref) => ({
   _type: "reference",
   _ref,

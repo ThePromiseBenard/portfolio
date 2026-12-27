@@ -1,9 +1,10 @@
 import type { ComponentType } from "react";
 import { PortableText, type InferStrictComponents } from "next-sanity";
-import { Image } from "next-sanity/image";
+import { DisplayEquation } from "./display-equation";
+import { ImageViewer } from "./image-viewer";
+import type { Section } from "./contents";
 import { renderFormula } from "@/lib/formula";
 import { youtubeVideoId } from "@/lib/youtube";
-import { dataset, projectId } from "@/sanity/project";
 import type { ARTICLE_QUERY_RESULT, ArticleImage, Code } from "@/sanity/sanity.types";
 import styles from "./reader.module.css";
 
@@ -17,14 +18,7 @@ export function ArticleFigure({
   if (!image.asset?._ref) return null;
   return (
     <figure className={styles.image}>
-      <Image
-        src={image}
-        projectId={projectId}
-        dataset={dataset}
-        alt={image.alt ?? ""}
-        sizes="(max-width: 370px) calc(100vw - 40px), (max-width: 732px) calc(100vw - 48px), 684px"
-        loading={cover ? "eager" : "lazy"}
-      />
+      <ImageViewer image={image} cover={cover} />
       {image.caption && <figcaption>{image.caption}</figcaption>}
     </figure>
   );
@@ -32,8 +26,39 @@ export function ArticleFigure({
 
 type Body = NonNullable<ARTICLE_QUERY_RESULT>["body"];
 
+// Block keys keep shared links stable even if a heading is renamed or repeated.
+function sectionId(key: string) {
+  return `section-${key}`;
+}
+
+export function articleSections(body: Body = []): Section[] {
+  const sections: Section[] = [];
+  for (const block of body) {
+    if (block._type !== "block" || (block.style !== "h2" && block.style !== "h3")) continue;
+    const title = block.children
+      ?.map((child) => (child._type === "span" ? child.text : child.latex))
+      .join("")
+      .trim();
+    if (title)
+      sections.push({ id: sectionId(block._key), title, nested: block.style === "h3" });
+  }
+  return sections;
+}
+
 export function articleComponents(CodeBlock: ComponentType<{ block: Code }>, preview = false) {
   return {
+    block: {
+      h2: ({ value, children }) => (
+        <h2 tabIndex={-1} id={sectionId(value._key)}>
+          {children}
+        </h2>
+      ),
+      h3: ({ value, children }) => (
+        <h3 tabIndex={-1} id={sectionId(value._key)}>
+          {children}
+        </h3>
+      ),
+    },
     types: {
       articleImage: ({ value }) => <ArticleFigure image={value} />,
       equation: ({ value, isInline }) => {
@@ -42,7 +67,7 @@ export function articleComponents(CodeBlock: ComponentType<{ block: Code }>, pre
         return isInline ? (
           <span className={styles.inlineMath}>{formula}</span>
         ) : (
-          <div className={styles.equation}>{formula}</div>
+          <DisplayEquation>{formula}</DisplayEquation>
         );
       },
       callout: ({ value }) => (

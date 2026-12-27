@@ -113,7 +113,7 @@ test.describe("published Sanity articles", () => {
     );
     await expect(page.locator("time")).toHaveText("2 February 2026");
     await expect(page.getByText("1 min read")).toBeVisible();
-    await expect(page.locator(".katex-display")).toBeVisible();
+    await expect(page.locator(".katex-display").first()).toBeVisible();
     await expect(page.getByRole("complementary")).toContainText("Try a hollow table next.");
     await expect(page.getByAltText("A tuning fork")).toBeVisible();
     await expect(page.getByText("The fork rests on the table.")).toBeVisible();
@@ -124,8 +124,8 @@ test.describe("published Sanity articles", () => {
     await expect(page.locator("pre [data-highlighted]")).toHaveText(
       "const frequency = 1 / period;",
     );
-    await page.getByRole("button", { name: "Copy" }).click();
-    await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+    await page.getByRole("button", { name: "Copy code" }).click();
+    await expect(page.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       await page.locator("pre").textContent(),
     );

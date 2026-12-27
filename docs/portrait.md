@@ -27,7 +27,7 @@ At widths of 945px or more, About keeps its abstract orbit. Work and Writing res
 
 The timeline uses year links, so each milestone has a shareable address. The first three case studies appear on Home and About.
 
-The archive uses the full page width, with category and date beside each title and summary. At 680px and below the metadata sits above the title. The reader limits text to 684px and uses Newsreader at 18–21px. Long code lines and equations scroll within the reading column.
+The archive uses the full page width, with category and date beside each title and summary. At 680px and below the metadata sits above the title. The reader limits text to 684px and uses Newsreader at 18–21px. Long code lines and equations scroll within the reading column. Articles with three or more headings use the left margin for a sticky contents list when the reader has at least 1000px of space. At smaller widths the list folds into the article. The current section uses an underline and the active accent. Short articles keep the full reading column without a contents list.
 
 ## Interaction checks
 

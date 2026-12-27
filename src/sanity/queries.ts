@@ -16,6 +16,10 @@ export const ARTICLE_QUERY = defineQuery(`${bySlug}{
   "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{
     _id, title, "slug": slug.current, category
   },
+  "suggestions": ${articles}[slug.current != $slug]
+    | order((category == ^.category) desc, publishedAt desc, _id asc)[0...2]{
+      _id, title, "slug": slug.current, category
+    },
   "seoTitle": coalesce(seo.title, title),
   "description": coalesce(seo.description, summary),
   "sharingImage": coalesce(seo.image, cover)

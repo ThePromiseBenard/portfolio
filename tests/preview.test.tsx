@@ -39,6 +39,12 @@ test("the preview uses the reader and sends links outside the editor", async () 
         category: "physics",
         publishedAt: "2026-02-01T23:30:00Z",
         body: [
+          ...["one", "two", "three"].map((_key) => ({
+            _key,
+            _type: "block" as const,
+            style: "h2" as const,
+            children: [{ _type: "span" as const, _key: "text", text: "The same heading" }],
+          })),
           { _key: "note", _type: "callout", kind: "tip", text: "Listen for a second tone." },
           { _key: "eq", _type: "equation", latex: "2f" },
           {
@@ -59,6 +65,10 @@ test("the preview uses the reader and sends links outside the editor", async () 
   assert.match(html, /2 February 2026/);
   assert.match(html, /1 min read/);
   assert.match(html, /katex-display/);
+  assert.match(html, /On this page/);
+  for (const key of ["one", "two", "three"])
+    assert.match(html, new RegExp('id="section-' + key + '"'));
+  assert.doesNotMatch(html, /Copy link|mailto:\?subject=|Share this essay/);
   assert.match(html, /x &lt; y/);
   assert.match(html, /target="_blank"[^>]*href="\/writing\/trace"/);
   assert.match(html, /target="_blank"[^>]*href="\/work\/zynta"/);
