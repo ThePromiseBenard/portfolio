@@ -12,15 +12,19 @@ Open [Studio](http://localhost:3333/studio) and sign in with GitHub. The local e
 
 ### Writing desk
 
-Check the dataset name above the heading. Choose **New article** to start a draft, or open a title to continue editing. Search by title, category or URL slug. The list updates as articles change and shows the most recently edited first.
+Check the dataset name above the heading. Choose **New article** to start a draft, or open a title to continue editing. Search by title, tag, category or URL slug. Combine words with a category filter, then sort by last edit, first publication or title. Counts reflect your search and category. **Clear filters** keeps your sort order.
 
-**All** shows each article once. **Drafts** includes unpublished articles and edits to published articles. **Published** includes everything with a published version. An article marked **Unpublished edits** appears in both filters. Its draft title is shown, and you can still find it by the published title. The published text remains unchanged until you publish again.
+**All** shows each article once. **Drafts** includes unpublished articles and edits to published articles. **Published** includes everything with a published version. Choose **Unpublished edits** to see only published articles with a newer draft. Those articles also appear in Drafts and Published. The desk displays the draft title and searches both versions. **View live** opens the published URL in a new tab, even if the draft slug has changed.
 
 The **Editor** tool opens Sanity’s full article list. Its ordering menu also lets you sort by first publication date or title.
 
 ### Write
 
-Start with the title and body. The word count includes text, callouts and captions. Reading time assumes 220 words per minute and skips code blocks, video and equations. Expand **Before publishing** to see the first validation error for each affected field. Select a message to focus that field.
+Start with the title and body. The word count includes text, callouts and captions. Reading time assumes 220 words per minute and skips code blocks, video and equations. Open the tools above the title as you work.
+
+- **Outline** jumps to headings, subheadings, code, equations, callouts and videos. Code entries show the language, filename and line count.
+- **Images** lists the cover, body images and sharing image. Select an image to edit its alternative text. If the cover is empty, **Use as cover** reuses an image with alternative text. The copy keeps its crop, hotspot and caption. Later edits to the two placements are independent.
+- **Before publishing** lists required fields and groups all blocking errors by field. Select a message to go to the problem, including specific blocks in the body. The number in the toolbar counts affected fields. Sanity runs the publication checks.
 
 Use the body editor for paragraphs, headings, subheadings, quotes, lists, links and inline code. It also supports the following inserts.
 
@@ -47,6 +51,10 @@ Optionally override the search title, description and sharing image. The public 
 Open an article in Studio and switch from **Write** to **Preview**. Use the pane menu to open a second pane if you want to see changes while you type. The label tells you whether you are viewing a draft, a published version or a historical revision.
 
 The preview uses the same reader, images, equations, syntax highlighting and reading time as the public site. **Phone width** limits the page to 390px and **Light mode** changes the preview palette. Links open in a new tab. Related essays appear only if the target is already published.
+
+Open **Sharing** to see the search listing, title and description lengths, social card and image source. The preview uses the configured site host. A missing slug appears as a placeholder. Title lengths include the site name in search results. Length guidance is advisory and individual platforms may truncate the result differently.
+
+The generated card reuses the [public card layout](../src/components/portfolio/share-card.tsx) inside Studio. It does not submit draft text to the public image route. An uploaded image uses the same 1200 × 630 crop as the published card.
 
 Sanity controls access to the document. The [preview view](../src/sanity/preview-view.tsx) renders the version already open in the authenticated editor. It works before you set a slug or first publication date. There is no draft endpoint, preview cookie or shareable link that grants access. Use the editor to return to writing or sign out of Studio to end the session.
 

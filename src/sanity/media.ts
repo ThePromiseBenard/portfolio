@@ -21,6 +21,7 @@ export const articleImage = defineType({
     }),
     defineField({
       name: "caption",
+      description: "Optional context or credit shown under the image in the article.",
       type: "string",
       validation: (rule) => rule.custom(nonBlank),
     }),

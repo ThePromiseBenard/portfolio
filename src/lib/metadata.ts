@@ -1,9 +1,8 @@
 import "server-only";
-import { createImageUrlBuilder } from "@sanity/image-url";
 import type { Metadata } from "next";
 import { profile } from "@/content/profile";
 import { categoryName } from "@/sanity/categories";
-import { dataset, projectId } from "@/sanity/project";
+import { imageUrl } from "@/sanity/image-url";
 import type { ARTICLE_QUERY_RESULT } from "@/sanity/sanity.types";
 import { feedTitle, pages, siteUrl } from "./site";
 
@@ -12,13 +11,7 @@ type Details = { title: string; description: string };
 
 function shareImage(path: string, title: string, image?: Essay["sharingImage"]) {
   const url = image?.asset
-    ? createImageUrlBuilder({ projectId, dataset })
-        .image(image)
-        .width(1200)
-        .height(630)
-        .fit("crop")
-        .format("jpg")
-        .url()
+    ? imageUrl(image)
     : siteUrl(`/share${path === "/" ? "/home" : path}`);
   return { url, alt: image?.alt || title, width: 1200, height: 630 };
 }

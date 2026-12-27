@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   typedRoutes: true,
   devIndicators: false,
+  turbopack: {
+    resolveAlias: {
+      "@sanity/eventsource": { browser: "./src/sanity/studio-event-source.ts" },
+    },
+  },
 };
 
 export default nextConfig;

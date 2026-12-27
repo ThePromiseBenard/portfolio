@@ -312,12 +312,14 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/desk-model.ts
 // Variable: DESK_QUERY
-// Query: *[_type == "article" && !(_id in path("versions.**"))]{  _id, _updatedAt, title, category, "slug": slug.current}
+// Query: *[_type == "article" && !(_id in path("versions.**"))]{  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current}
 export type DESK_QUERY_RESULT = Array<{
   _id: string;
   _updatedAt: string;
   title: string;
   category: "engineering" | "interface-design" | "performance" | "physics" | "teaching";
+  tags: Array<string> | null;
+  publishedAt: string;
   slug: string;
 }>;
 
@@ -425,7 +427,7 @@ export type RELATED_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_type == "article" && !(_id in path("versions.**"))]{\n  _id, _updatedAt, title, category, "slug": slug.current\n}': DESK_QUERY_RESULT;
+    '*[_type == "article" && !(_id in path("versions.**"))]{\n  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current\n}': DESK_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc){_id, title, "slug": slug.current, category, publishedAt, summary}': ARCHIVE_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc)[0...3]{_id, title, "slug": slug.current, category}': RECENT_QUERY_RESULT;
     'defined(*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]._id)': EXISTS_QUERY_RESULT;

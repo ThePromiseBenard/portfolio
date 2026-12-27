@@ -7,7 +7,7 @@ import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { profile } from "./src/content/profile";
 import { WritingDesk } from "./src/sanity/desk";
-import { ArticlePreview } from "./src/sanity/preview-view";
+import { ArticlePreview, SharingPreview } from "./src/sanity/preview-view";
 import { schemaTypes } from "./src/sanity/schema";
 import { dataset, projectId } from "./src/sanity/project";
 
@@ -28,6 +28,7 @@ export default defineConfig({
           ? S.document().views([
               S.view.form().title("Write"),
               S.view.component(ArticlePreview).id("preview").title("Preview"),
+              S.view.component(SharingPreview).id("sharing").title("Sharing"),
             ])
           : S.document(),
       icon: ComposeIcon,

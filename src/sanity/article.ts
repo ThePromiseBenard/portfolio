@@ -138,7 +138,8 @@ export const article = defineType({
       title: "Search and social previews",
       group: "sharing",
       type: "object",
-      description: "Leave these blank to use the article title, summary and cover.",
+      description:
+        "Defaults to the article title, summary and cover. Open Sharing to see the result.",
       fields: [
         defineField({
           name: "title",

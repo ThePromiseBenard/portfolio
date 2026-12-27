@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { useDocumentStore, type ObjectInputProps } from "sanity";
+import { setIfMissing, useDocumentStore, type ObjectInputProps } from "sanity";
+import { articleTools, coverFromImage } from "./article-tools";
+import { previewImageUrl } from "./image-url";
+import { validateBody } from "./validation";
 import { readingStats } from "../lib/reading";
 import type { Article } from "./sanity.types";
 
@@ -15,7 +18,7 @@ export function ArticleInput(props: Input) {
   );
 }
 
-function ArticleStatus({ value, schemaType, onPathFocus }: Input) {
+function ArticleStatus({ value, schemaType, onPathFocus, onChange, readOnly }: Input) {
   const { pair } = useDocumentStore();
   const [status, setStatus] = useState<Validation | "error" | null>(null);
   const id = value?._id;
@@ -38,62 +41,224 @@ function ArticleStatus({ value, schemaType, onPathFocus }: Input) {
       schemaType={schemaType}
       onPathFocus={onPathFocus}
       status={status}
+      onChange={readOnly ? undefined : onChange}
     />
   );
 }
 
+type StatsProps = Pick<Input, "value" | "schemaType" | "onPathFocus"> & {
+  status: Validation | "error" | null;
+  onChange?: Input["onChange"];
+};
+
 export function WritingStats({
   value,
+  status,
   schemaType,
   onPathFocus,
-  status,
-}: Pick<Input, "value" | "schemaType" | "onPathFocus"> & {
-  status: Validation | "error" | null;
-}) {
+  onChange,
+}: StatsProps) {
+  const [panel, setPanel] = useState("");
   const { words, minutes } = readingStats(value?.body);
-  const issues = new Map<string, Input["validation"][number]>();
-  const validation = status && status !== "error" ? status.validation : [];
-  for (const marker of validation) {
-    if (marker.level !== "error") continue;
-    const field = String(marker.path[0] ?? "");
-    if (!issues.has(field)) issues.set(field, marker);
+  const { outline, images } = articleTools(value);
+  const issues = new Map<string, Input["validation"]>();
+  if (status && status !== "error") {
+    for (const marker of status.validation) {
+      if (marker.level !== "error") continue;
+      const field = String(marker.path[0] ?? "");
+      issues.set(field, [...(issues.get(field) ?? []), marker]);
+    }
   }
-
   return (
     <div data-writing-stats>
-      <span>
-        {words.toLocaleString("en")} {words === 1 ? "word" : "words"}
-        {minutes > 0 && <> · {minutes} min read</>}
-      </span>
-      <details>
-        <summary>Before publishing{issues.size > 0 && ` (${issues.size})`}</summary>
-        {status === "error" ? (
-          <p>Couldn’t check this article. Reopen the editor to try again.</p>
-        ) : !value?._id ? (
-          <p>Start writing to check for publishing errors.</p>
-        ) : !status || (status.isValidating && !issues.size) ? (
-          <p>Checking the article…</p>
-        ) : issues.size === 0 ? (
-          <p>No errors reported. Review your article before publishing.</p>
+      <div data-toolbar>
+        <span>
+          {words.toLocaleString("en")} {words === 1 ? "word" : "words"}
+          {minutes > 0 && <> · {minutes} min read</>}
+        </span>
+        {(
+          [
+            ["outline", `Outline (${outline.length})`],
+            ["images", `Images (${images.length})`],
+            ["check", "Before publishing" + (issues.size ? ` (${issues.size})` : "")],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-expanded={panel === key}
+            onClick={() => setPanel(panel === key ? "" : key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div data-panel hidden={panel !== "check"}>
+        <PublishingChecklist
+          status={status}
+          value={value}
+          schemaType={schemaType}
+          issues={issues}
+          onPathFocus={onPathFocus}
+        />
+      </div>
+      <div data-panel hidden={panel !== "outline"}>
+        {!outline.length ? (
+          <p>Add a heading, code block, equation, callout or video to jump to it here.</p>
         ) : (
           <ul>
-            {Array.from(issues, ([name, { path, message }]) => {
-              const field = schemaType.fields.find((field) => field.name === name);
-              return (
-                <li key={name}>
-                  {field ? (
-                    <button type="button" onClick={() => onPathFocus(path)}>
-                      <strong>{field.type.title ?? name}</strong> · {message}
-                    </button>
-                  ) : (
-                    message
-                  )}
-                </li>
-              );
-            })}
+            {outline.map(({ label, path, text }) => (
+              <li key={JSON.stringify(path)}>
+                <button type="button" onClick={() => onPathFocus(path)}>
+                  <strong>{label}</strong>
+                  <span>{text}</span>
+                </button>
+              </li>
+            ))}
           </ul>
         )}
-      </details>
+      </div>
+      <div data-panel hidden={panel !== "images"}>
+        <p>
+          Upload an image or select an existing asset. Each use needs its own alternative text.
+        </p>
+        <ul>
+          {images.map(({ label, image, path }) => {
+            const thumb = previewImageUrl(image, 112, 84);
+            return (
+              <li key={label} data-picture>
+                <button
+                  type="button"
+                  onClick={() => onPathFocus(image.asset?._ref ? [...path, "alt"] : path)}
+                >
+                  {thumb && (
+                    <span
+                      aria-hidden="true"
+                      data-thumb
+                      style={{ backgroundImage: `url("${thumb}")` }}
+                    />
+                  )}
+                  <span>
+                    <strong>{label}</strong> ·{" "}
+                    {image.asset?._ref
+                      ? image.alt?.trim() || "Add alternative text"
+                      : "Choose an image"}
+                    {image.caption && <small>{image.caption}</small>}
+                  </span>
+                </button>
+                {onChange && !value?.cover && image.asset?._ref && image.alt?.trim() && (
+                  <button
+                    type="button"
+                    aria-label={`Use ${label} as cover`}
+                    onClick={() => {
+                      onChange(setIfMissing(coverFromImage(image), ["cover"]));
+                      onPathFocus(["cover"]);
+                    }}
+                  >
+                    Use as cover
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <div data-shortcuts>
+          <button type="button" onClick={() => onPathFocus(["cover"])}>
+            {value?.cover ? "Edit cover" : "Add cover"}
+          </button>
+          <button type="button" onClick={() => onPathFocus(["seo", "image"])}>
+            {value?.seo?.image ? "Edit sharing image" : "Add sharing image"}
+          </button>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function PublishingChecklist({
+  value,
+  status,
+  schemaType,
+  issues,
+  onPathFocus,
+}: StatsProps & { issues: Map<string, Input["validation"]> }) {
+  const checks = [
+    ["title", "Title", value?.title?.trim()],
+    ["body", "Body", value?.body?.length && validateBody(value.body) === true],
+    ["summary", "Summary", value?.summary?.trim()],
+    ["category", "Category", value?.category],
+    ["slug", "Article URL", value?.slug?.current],
+    ["publishedAt", "Publication date", value?.publishedAt],
+  ] as const;
+  const checked = value?._id && status && status !== "error" && !status.isValidating;
+  return (
+    <>
+      {status === "error" ? (
+        <p>Couldn’t check this article. Reopen the editor to try again.</p>
+      ) : !value?._id ? (
+        <p>Start writing to check for publishing errors.</p>
+      ) : !checked ? (
+        <p>Checking the article…</p>
+      ) : (
+        !issues.size && (
+          <p>
+            {checks.every(([, , present]) => present)
+              ? "No errors reported. Check how the article reads and shares before publishing."
+              : "Complete the missing fields before publishing."}
+          </p>
+        )
+      )}
+      <ul data-checks aria-label="Required fields and validation errors">
+        {checked &&
+          Array.from(issues, ([name, markers]) => {
+            const field = schemaType.fields.find((field) => field.name === name);
+            const title =
+              checks.find(([key]) => key === name)?.[1] ?? field?.type.title ?? "Article";
+            return (
+              <li key={name}>
+                {markers.map(({ path, message }, index) => {
+                  const block =
+                    path[0] === "body" && typeof path[1] === "object" ? path[1] : null;
+                  const number =
+                    block && "_key" in block
+                      ? value.body?.findIndex((item) => item._key === block._key)
+                      : undefined;
+                  const part = path.at(-1);
+                  return field ? (
+                    <button key={index} type="button" onClick={() => onPathFocus(path)}>
+                      <strong>
+                        {title}
+                        {number != null && number >= 0 && ` · Block ${number + 1}`}
+                        {part === "alt" && " · Alternative text"}
+                        {part === "asset" && " · Image file"}
+                      </strong>
+                      <span>{message}</span>
+                    </button>
+                  ) : (
+                    <p key={index}>{message}</p>
+                  );
+                })}
+              </li>
+            );
+          })}
+        {checks.map(([name, label, present]) => {
+          if (checked && issues.has(name)) return null;
+          const state = present ? "Entered" : "Missing";
+          return (
+            <li key={name}>
+              <button type="button" onClick={() => onPathFocus([name])}>
+                {label}
+                <span data-state={state}>{state}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div data-shortcuts>
+        <button type="button" onClick={() => onPathFocus(["seo", "title"])}>
+          Search and sharing
+        </button>
+      </div>
+    </>
   );
 }

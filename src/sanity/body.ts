@@ -78,6 +78,8 @@ export const body = defineField({
     defineArrayMember({
       type: "code",
       title: "Code block",
+      description:
+        "Choose a language, add an optional filename and select line numbers to highlight them.",
       options: { withFilename: true },
       validation: (rule) =>
         rule.custom((value) => {

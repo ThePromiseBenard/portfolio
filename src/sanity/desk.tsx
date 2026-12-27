@@ -3,12 +3,17 @@ import { SearchIcon } from "@sanity/icons/Search";
 import { useEffect, useState } from "react";
 import { useDocumentStore, useWorkspace } from "sanity";
 import { IntentLink } from "sanity/router";
-import { DESK_QUERY, deskArticles } from "./desk-model";
+import { categories } from "./categories";
+import { DESK_QUERY, deskArticles, deskFilters, searchArticles } from "./desk-model";
 
 type Articles = ReturnType<typeof deskArticles>;
-type Filter = "All" | "Drafts" | "Published";
+type Filter = keyof typeof deskFilters;
+const filters = Object.keys(deskFilters) as Filter[];
 
-const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
+const date = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "Africa/Lagos",
+});
 
 export function WritingDesk() {
   const store = useDocumentStore();
@@ -81,13 +86,17 @@ export function DeskView({
 function ArticleList({ articles }: { articles: Articles }) {
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
-  const lists = {
-    All: articles,
-    Drafts: articles.filter((article) => article.hasDraft),
-    Published: articles.filter((article) => article.isPublished),
-  };
-  const search = query.trim().toLowerCase();
-  const matches = lists[filter].filter((article) => article.searchText.includes(search));
+  const [category, setCategory] = useState("");
+  const [order, setOrder] = useState("edited");
+  const results = searchArticles(articles, query, category, order);
+  const matches = results.filter(deskFilters[filter]);
+  const filtered = query.trim() || category || filter !== "All";
+
+  function reset() {
+    setFilter("All");
+    setCategory("");
+    setQuery("");
+  }
 
   if (!articles.length) {
     return (
@@ -100,66 +109,99 @@ function ArticleList({ articles }: { articles: Articles }) {
 
   return (
     <>
-      <div data-controls>
-        <div role="group" aria-label="Filter articles">
-          {(["All", "Drafts", "Published"] as const).map((name) => (
+      <div data-filters role="group" aria-label="Filter articles by status">
+        {filters.map((name) => {
+          const count = results.filter(deskFilters[name]).length;
+          return (
             <button
               key={name}
               type="button"
-              aria-label={`${name}, ${lists[name].length} ${lists[name].length === 1 ? "article" : "articles"}`}
+              aria-label={`${name}, ${count} ${count === 1 ? "article" : "articles"}`}
               aria-pressed={filter === name}
               onClick={() => setFilter(name)}
             >
-              {name} <span>{lists[name].length}</span>
+              {name} <span>{count}</span>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+      <div data-controls>
         <label>
           <SearchIcon aria-hidden="true" />
           <input
-            aria-label="Search by title, category or slug"
-            placeholder="Search articles"
+            aria-label="Search by title, category, tag or slug"
+            placeholder="Search articles and tags"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
           />
         </label>
+        <select
+          aria-label="Category"
+          value={category}
+          onChange={(event) => setCategory(event.currentTarget.value)}
+        >
+          <option value="">All categories</option>
+          {categories.map(({ title, value }) => (
+            <option key={value} value={value}>
+              {title}
+            </option>
+          ))}
+          <option value="uncategorised">Uncategorised</option>
+        </select>
+        <select
+          aria-label="Sort articles"
+          value={order}
+          onChange={(event) => setOrder(event.currentTarget.value)}
+        >
+          <option value="edited">Last edited</option>
+          <option value="published">First published</option>
+          <option value="title">Title A–Z</option>
+        </select>
       </div>
-      {matches.length === 0 ? (
-        <p role="status">
-          {search
-            ? "No matching articles."
-            : filter === "Drafts"
-              ? "No drafts."
-              : "No published articles."}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setFilter("All");
-              setQuery("");
-            }}
-          >
+      <div data-result>
+        <span role="status">
+          {matches.length
+            ? `${matches.length} ${matches.length === 1 ? "article" : "articles"}`
+            : "No matching articles."}
+        </span>
+        {filtered && (
+          <button type="button" onClick={reset}>
             Clear filters
           </button>
-        </p>
-      ) : (
-        <ul aria-label="Recently edited articles">
-          {matches.map(({ id, title, category, hasDraft, isPublished, updatedAt }) => (
-            <li key={id}>
-              <IntentLink intent="edit" params={{ type: "article", id }}>
-                <div>
-                  <strong>{title}</strong>
-                  <span>{category ?? "Uncategorised"}</span>
-                </div>
-                <span data-draft={hasDraft}>
-                  {hasDraft ? (isPublished ? "Unpublished edits" : "Draft") : "Published"}
-                </span>
-                <time dateTime={updatedAt}>Edited {date.format(new Date(updatedAt))}</time>
-              </IntentLink>
-            </li>
-          ))}
-        </ul>
-      )}
+        )}
+      </div>
+      <ul aria-label="Articles">
+        {matches.map(({ id, title, category, status, updatedAt, publishedAt, liveSlug }) => (
+          <li key={id}>
+            <IntentLink intent="edit" params={{ type: "article", id }}>
+              <div>
+                <strong>{title}</strong>
+                <span>{category ?? "Uncategorised"}</span>
+                {" · "}
+                {order === "published" && publishedAt ? (
+                  <time dateTime={publishedAt}>
+                    Published {date.format(new Date(publishedAt))}
+                  </time>
+                ) : (
+                  <time dateTime={updatedAt}>Edited {date.format(new Date(updatedAt))}</time>
+                )}
+              </div>
+              <span data-state={status}>{status}</span>
+            </IntentLink>
+            {liveSlug && (
+              <a
+                href={`/writing/${liveSlug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View published article, ${title}`}
+              >
+                View live
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

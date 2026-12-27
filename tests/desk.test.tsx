@@ -7,7 +7,8 @@ import { route, RouterProvider } from "sanity/router";
 import { readingStats } from "../src/lib/reading";
 import { WritingStats } from "../src/sanity/article-input";
 import { DeskView } from "../src/sanity/desk";
-import { deskArticles } from "../src/sanity/desk-model";
+import { articleTools, coverFromImage } from "../src/sanity/article-tools";
+import { deskArticles, deskFilters, searchArticles } from "../src/sanity/desk-model";
 import { schemaTypes } from "../src/sanity/schema";
 
 const published = {
@@ -127,6 +128,112 @@ test("the editor groups nested errors by field and keeps warnings out of the che
   );
   assert.match(html, /Before publishing \(2\)/);
   assert.match(html, /Cover image/);
+  assert.match(html, /Missing text/);
+  assert.match(html, /Missing asset/);
+  assert.match(html, /Required fields/);
+  assert.match(html, /Publication date/);
   assert.match(html, /Category/);
   assert.doesNotMatch(html, /Optional change/);
+});
+
+test("desk searches both versions without ever linking to the draft slug", () => {
+  const rows = deskArticles([
+    { ...published, tags: ["Latency"], publishedAt: "2025-12-10T12:00:00Z" },
+    { ...draft, slug: "still-drafting", tags: ["Reactions"] },
+    untitled,
+    {
+      ...published,
+      _id: "other",
+      slug: "another",
+      title: "An introduction",
+      publishedAt: "2026-01-08T08:00:00Z",
+    },
+  ]);
+  const edits = rows.filter(deskFilters["Unpublished edits"]);
+  assert.equal(edits.length, 1);
+  assert.deepEqual(searchArticles(rows, "  latency  REACT ", "engineering", "edited"), edits);
+  assert.deepEqual(searchArticles(rows, "reactions", "physics", "edited"), []);
+  assert.equal(searchArticles(rows, "", "uncategorised", "edited")[0]?.id, "new");
+  assert.deepEqual(
+    searchArticles(rows, "", "", "published").map((item) => item.id),
+    ["other", "example", "new"],
+  );
+  assert.equal(searchArticles(rows, "", "", "title")[0]?.id, "other");
+  assert.equal(rows[0]?.id, "example");
+  const html = desk(rows);
+  assert.match(html, /href="\/writing\/first-title"/);
+  assert.doesNotMatch(html, /still-drafting/);
+  assert.doesNotMatch(
+    desk(deskArticles([{ ...published, slug: "../", publishedAt: "2025-12-10T12:00:00Z" }])),
+    /View live/,
+  );
+  assert.doesNotMatch(
+    desk(deskArticles([{ ...published, publishedAt: "bad date" }])),
+    /View live/,
+  );
+});
+
+test("outline points to keyed blocks and inline equations after reordering", () => {
+  const { outline, images } = articleTools({
+    body: [
+      {
+        _type: "block",
+        _key: "h",
+        style: "h2",
+        children: [
+          { _type: "span", _key: "span", text: "Deriving " },
+          { _type: "equation", _key: "eq", latex: "f = 1/T" },
+        ],
+      },
+      {
+        _type: "code",
+        _key: "snippet",
+        filename: "wave.ts",
+        language: "typescript",
+        code: "start()\nend()",
+      },
+      { _type: "equation", _key: "block", latex: "x=1" },
+      { _type: "callout", _key: "callout", kind: "tip", text: "Look again." },
+      {
+        _type: "youtube",
+        _key: "video",
+        title: "Example",
+        url: "https://youtu.be/abcdefghijk",
+      },
+    ],
+  });
+  assert.deepEqual(
+    outline.map((item) => item.label),
+    ["H2", "Inline equation", "typescript", "Equation", "Callout", "Video"],
+  );
+  assert.equal(outline[0]?.text, "Deriving f = 1/T");
+  assert.deepEqual(outline[1]?.path, [
+    "body",
+    { _key: "h" },
+    "children",
+    { _key: "eq" },
+    "latex",
+  ]);
+  assert.equal(outline[2]?.text, "wave.ts · 2 lines");
+  assert.deepEqual(outline[3]?.path, ["body", { _key: "block" }, "latex"]);
+  assert.deepEqual(images, []);
+  assert.deepEqual(articleTools(), { outline: [], images: [] });
+});
+
+test("cover reuse keeps the crop and alt text without copying a body key or upload metadata", () => {
+  const image = {
+    _type: "articleImage",
+    asset: { _type: "reference", _ref: "image-abcd-1200x630-png" },
+    alt: "Two overlapping circles",
+    caption: "Wave fronts",
+    crop: { _type: "sanity.imageCrop", left: 0, top: 0, right: 0.2, bottom: 0 },
+    hotspot: { _type: "sanity.imageHotspot", x: 0.45, y: 0.6, width: 0.2, height: 0.2 },
+  } as const;
+  const block = { ...image, _key: "i", _upload: { progress: 99 } };
+  const { images } = articleTools({ cover: image, body: [block], seo: { image } });
+  assert.deepEqual(
+    images.map((item) => item.path),
+    [["cover"], ["body", { _key: "i" }], ["seo", "image"]],
+  );
+  assert.deepEqual(coverFromImage(block), image);
 });

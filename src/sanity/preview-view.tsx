@@ -1,10 +1,23 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+"use client";
+
+import { createContext, lazy, Suspense, useContext, useEffect, useState } from "react";
 import { useClient } from "sanity";
 import type { UserViewComponent } from "sanity/structure";
 import { RELATED_QUERY } from "./queries";
 import type { Article, RELATED_QUERY_RESULT } from "./sanity.types";
 
 const PreviewPane = lazy(() => import("./preview-pane"));
+const SharingPane = lazy(() => import("./sharing-pane"));
+export const SiteHost = createContext("");
+
+export const SharingPreview: UserViewComponent = ({ document }) => {
+  const host = useContext(SiteHost);
+  return (
+    <Suspense fallback={<p role="status">Opening sharing preview…</p>}>
+      <SharingPane article={document.displayed as Partial<Article>} host={host} />
+    </Suspense>
+  );
+};
 
 // Sanity authorizes the open document. Draft text never travels to a site route.
 export const ArticlePreview: UserViewComponent = ({ document }) => {
