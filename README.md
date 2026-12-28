@@ -17,6 +17,8 @@ Open [localhost:3333](http://localhost:3333). This port uses the existing local 
 
 Follow the [launch checklist](docs/launch.md) to configure `SITE_URL` and the production dataset before building. The [RSS feed](http://localhost:3333/rss.xml), [sitemap](http://localhost:3333/sitemap.xml) and [homepage sharing image](http://localhost:3333/share/home) also work locally. See the [quality checks](docs/quality.md) for the accessibility and bundle review.
 
+[Monitoring](docs/launch.md#optional-monitoring) is off by default. Run `pnpm verify:site http://localhost:3333` with the dev server running to [check public pages and published essays](docs/launch.md#verify-public-pages) without editing Sanity.
+
 ## Local Studio
 
 On a fresh checkout, copy [the example settings](.env.example) to `.env.local` before starting Next.js. Restart the dev server after changes. Without the two public identifiers, the homepage omits recent essays, the archive shows an empty state and Studio and individual essays return 404.

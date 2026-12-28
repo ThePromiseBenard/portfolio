@@ -10,6 +10,7 @@ import { profile } from "@/content/profile";
 import { pages, siteUrl, siteDescription } from "@/lib/site";
 import { fontVariables } from "../fonts";
 import "../globals.css";
+import { Analytics } from "./analytics";
 import { Appearance } from "./appearance";
 import { Navigation } from "./navigation";
 import styles from "./site.module.css";
@@ -33,6 +34,12 @@ const restoreAppearance = `try {
   const tint = localStorage.getItem("pb-tint");
   if (tint) root.dataset.tint = tint;
 } catch {}`;
+
+const origin = new URL(siteUrl("/"));
+const analyticsToken =
+  process.env.NODE_ENV === "production" && origin.protocol === "https:"
+    ? process.env.NEXT_PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim()
+    : undefined;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -83,6 +90,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             </a>
           </footer>
         </div>
+        {analyticsToken && <Analytics origin={origin.origin} token={analyticsToken} />}
       </body>
     </html>
   );

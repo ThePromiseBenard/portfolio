@@ -28,6 +28,35 @@ pnpm test:e2e
 
 The browser suite starts its own local production server with fixture content. On a new machine, install the [test browser](../README.md#verification) first. Use `pnpm start` to serve the build on a Node.js host.
 
+## Optional monitoring
+
+Leave these settings empty in development and on preview deployments. Configure each independently on the production host. Rebuild after changing the analytics or site verification values.
+
+| Setting                                      | Production use                                                                                                                                                                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN` | Copy only the public site token from the [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/) manual snippet. Never put an account API token in this field.                                    |
+| `PORTFOLIO_ERROR_LOGS`                       | Set to `1` to write structured public server failures to the hosting logs.                                                                                                                                                         |
+| `GOOGLE_SITE_VERIFICATION`                   | For a [Search Console URL-prefix property](https://support.google.com/webmasters/answer/34592), use the HTML tag method. Copy only the public value of the tag’s `content` attribute. Skip this setting if using DNS verification. |
+
+The public layout loads the analytics script once on the exact HTTPS origin in `SITE_URL` after hydration. It respects Do Not Track and Global Privacy Control. Studio has a separate layout. Use manual installation only and disable automatic beacon injection at the host or proxy so it cannot bypass these checks. Check the network panel for one beacon script on Home and none on a direct visit to Studio.
+
+In Cloudflare, filter by the paths under `/writing/` for essay views. Compare [Core Web Vitals](https://developers.cloudflare.com/web-analytics/data-metrics/core-web-vitals/) for the archive and individual essays once traffic arrives. Views show visits to an article, not whether someone finished reading it.
+
+Filter the host logs for `portfolio.error`. Events contain a route pattern, a source and an error category. For example, `sanity` indicates a failed content read that triggered a fallback. Server exceptions use the Next.js request stage. The added logger omits messages, slugs, query strings and request headers. It does not capture browser exceptions or send alerts. The host's own request logs have separate settings.
+
+## Verify public pages
+
+From a checkout with Chromium installed, replace the example origin with the final domain. Optionally supply the slug of an essay that should be live.
+
+```sh
+pnpm verify:site https://portfolio.example
+pnpm verify:site https://portfolio.example published-essay-slug
+```
+
+The command makes read-only requests. It checks robots directives, canonical URLs, the sitemap, RSS, the Writing archive and the recent essays on Home. It compares the specified essay’s title with RSS, defaulting to the newest essay. An empty feed is valid until you supply a slug. Run the second command after publishing a real essay to catch a missing publication. Use `pnpm verify:site http://localhost:3333` for a local check with the default origin.
+
+Once the domain is verified, [submit the sitemap](https://support.google.com/webmasters/answer/7451001) at `/sitemap.xml`. Check Home and a published article with [URL Inspection](https://support.google.com/webmasters/answer/9012289). Only Search Console can confirm whether Google has indexed them.
+
 ## After publishing
 
 - Check the canonical URL and sharing image in the homepage HTML. Both should use your chosen domain. Rebuild after changing `SITE_URL`.

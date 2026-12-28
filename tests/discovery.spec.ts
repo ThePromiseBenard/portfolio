@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { verifySite } from "../scripts/site-check";
 import { dataset, projectId } from "../src/sanity/project";
 
 const connected = Boolean(projectId && dataset);
@@ -17,6 +18,30 @@ const publicPaths = [
 const essays = connected
   ? ["tuning-fork", "label", "echo", "trace"].map((slug) => origin + "/writing/" + slug)
   : [];
+
+test("the launch check verifies a published essay and rejects a missing one", async ({
+  page,
+  baseURL,
+}) => {
+  const report = await verifySite(page, baseURL!, connected ? "echo" : undefined, origin);
+  expect(report.count).toBe(essays.length);
+  expect(report.article).toBe(connected ? "/writing/echo" : undefined);
+  await expect(verifySite(page, baseURL!, "unpublished", origin)).rejects.toThrow(
+    /missing from the feed/,
+  );
+});
+
+test("local visits never load the analytics script", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route("https://static.cloudflareinsights.com/**", (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({ contentType: "text/javascript", body: "" });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Appearance" }).click();
+  await expect(page.locator("script[data-cf-beacon]")).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
 
 test("the sitemap and feed expose only published URLs", async ({ page, request }) => {
   const robots = await request.get("/robots.txt");

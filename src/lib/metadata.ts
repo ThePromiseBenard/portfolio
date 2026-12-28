@@ -50,7 +50,12 @@ function metadata(path: string, { title, description }: Details, essay?: Essay):
 }
 
 export function pageMetadata(path: keyof typeof pages) {
-  return metadata(path, pages[path]);
+  const result = metadata(path, pages[path]);
+  const verification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  if (path === "/" && verification && siteUrl("/").startsWith("https://")) {
+    result.verification = { google: verification };
+  }
+  return result;
 }
 
 export function studyMetadata(study: { slug: string; name: string; summary: string }) {

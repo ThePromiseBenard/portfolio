@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm studio:test",
     "test:e2e": "playwright test",
+    "verify:site": "tsx scripts/verify-site.ts",
     "studio:validate": "sanity schemas validate",
     "studio:test": "tsx --test tests/*.test.ts tests/*.test.tsx",
     "studio:typegen": "sanity schemas extract --force --enforce-required-fields --path .sanity/schema.json && sanity typegen generate"

@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { reportFailure } from "@/lib/monitoring";
 import { feedTitle, pages, siteUrl } from "@/lib/site";
 import { categoryName } from "@/sanity/categories";
 import { getArchive } from "@/sanity/published";
@@ -17,7 +18,10 @@ function xml(text: string) {
 
 export async function GET() {
   await connection();
-  const articles = await getArchive().catch(() => null);
+  const articles = await getArchive().catch((error) => {
+    reportFailure("/rss.xml", "sanity", error);
+    return null;
+  });
   if (!articles)
     return new Response(null, {
       status: 503,

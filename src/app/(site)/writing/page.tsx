@@ -1,5 +1,6 @@
 import { pages } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
+import { reportFailure } from "@/lib/monitoring";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Opening } from "@/components/portfolio/opening";
@@ -35,7 +36,10 @@ export default function Writing({ searchParams }: Props) {
 
 async function Archive({ searchParams }: Props) {
   const { category } = await searchParams;
-  const articles = await getArchive().catch(() => null);
+  const articles = await getArchive().catch((error) => {
+    reportFailure("/writing", "sanity", error);
+    return null;
+  });
   if (!articles) {
     return (
       <section className={styles.notice} role="alert">
