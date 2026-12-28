@@ -2,6 +2,7 @@ allowBuilds:
   esbuild: false
   sharp: false
   unrs-resolver: false
+  workerd: false
 
 # Constrain the affected CLI dependencies until upstream updates them.
 overrides:

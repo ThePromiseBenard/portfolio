@@ -1,6 +1,6 @@
 # Launching Portrait
 
-Use a Node.js host that can run the Next.js server. The article reader, feed, sitemap, sharing images and webhook need a running server. The project pins pnpm in [package.json](../package.json) and uses Node 24 or newer.
+The portfolio can run on Cloudflare Workers or a Node.js host. The article reader, feed, sitemap, sharing images and webhook need a running server. The project pins pnpm in [package.json](../package.json) and uses Node 24 or newer for builds.
 
 ## Before building
 
@@ -27,6 +27,24 @@ pnpm test:e2e
 ```
 
 The browser suite starts its own local production server with fixture content. On a new machine, install the [test browser](../README.md#verification) first. Use `pnpm start` to serve the build on a Node.js host.
+
+## Cloudflare Workers
+
+The [Cloudflare configuration](../cloudflare.config.ts) runs the App Router with [vinext](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) and Workers Static Assets. The [Vite configuration](../vite.config.mts) enables the React Compiler and bundles the share-card fonts and illustrations. Keep running the Next.js checks above for typed routes and the full publishing suite.
+
+Use the public development settings from [the example](../.env.example) in `.env.local`. Keep `SITE_URL` empty locally. Stop any server on port 3333 first. Sanity allows this exact local origin.
+
+```sh
+pnpm cf:build
+pnpm cf:test
+pnpm cf:preview
+```
+
+The build writes local artifacts under `.cloudflare/`. The test command starts and stops its own preview. It reads published Sanity content over the network and checks the latest essay when present, RSS, the sitemap, canonical URLs, sharing images, the portrait, 404s and Studio routes. It makes no editorial changes. The final command leaves the preview at [localhost:3333](http://localhost:3333). Use `pnpm cf:dev` for live edits.
+
+Both tools generate route definitions under `.next/types/`. The Worker build finishes with `next typegen` to restore Next.js typed links. After a `cf:dev` session, `pnpm typecheck` regenerates those definitions and checks the project.
+
+For a later launch, set the public Sanity values at build time and supply the final `SITE_URL` to the Worker. Check [Studio](http://localhost:3333/studio/desk) locally and add the final HTTPS origin to Sanity CORS before signing in on the hosted site. Sanity continues to store and publish the articles. Keep `SANITY_REVALIDATE_SECRET` unset for direct published reads across Worker instances. This configuration uses no shared response cache, KV or Cloudflare Images. Verify the deployed origin separately with the public checks below.
 
 ## Optional monitoring
 

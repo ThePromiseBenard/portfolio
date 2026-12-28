@@ -1,5 +1,25 @@
-import { bundledLanguages, codeToHtml, type BundledLanguage } from "shiki";
+import {
+  bundledLanguages,
+  createBundledHighlighter,
+  createJavaScriptRegexEngine,
+  createSingletonShorthands,
+  guessEmbeddedLanguages,
+  type BundledLanguage,
+} from "shiki";
 import type { Code } from "@/sanity/sanity.types";
+
+// Workers cannot compile Shiki's default WebAssembly engine at request time.
+const createHighlighter = createBundledHighlighter({
+  langs: bundledLanguages,
+  themes: {
+    "github-light": () => import("shiki/themes/github-light.mjs"),
+    "github-dark": () => import("shiki/themes/github-dark.mjs"),
+  },
+  engine: () => createJavaScriptRegexEngine(),
+});
+const { codeToHtml } = createSingletonShorthands(createHighlighter, {
+  guessEmbeddedLanguages,
+});
 
 const aliases: Record<string, string> = { golang: "go", batchfile: "bat", mysql: "sql" };
 

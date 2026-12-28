@@ -13,6 +13,12 @@ pnpm dev
 
 Open [localhost:3333](http://localhost:3333). This port uses the existing local origin allowed by Sanity.
 
+## Local Cloudflare Workers preview
+
+For the Workers runtime, use `pnpm cf:dev` in place of `pnpm dev`. Both use port 3333. Keep the same public Sanity settings in `.env.local` and open [Studio](http://localhost:3333/studio/desk) to write.
+
+To check the production Worker locally, stop the dev server, then run `pnpm cf:build` and `pnpm cf:test`. Use `pnpm cf:preview` to explore the build afterwards. These commands run locally and do not deploy. See the [Workers checklist](docs/launch.md#cloudflare-workers) for the test scope and hosting settings.
+
 ## Launch preparation
 
 Follow the [launch checklist](docs/launch.md) to configure `SITE_URL` and the production dataset before building. The [RSS feed](http://localhost:3333/rss.xml), [sitemap](http://localhost:3333/sitemap.xml) and [homepage sharing image](http://localhost:3333/share/home) also work locally. See the [quality checks](docs/quality.md) for the accessibility and bundle review.

@@ -8,6 +8,9 @@ export default defineConfig([
   globalIgnores([
     ".agents/**",
     ".next/**",
+    ".cloudflare/**",
+    ".vinext/**",
+    "dist/**",
     "next-env.d.ts",
     "src/sanity/sanity.types.ts",
     "out/**",
