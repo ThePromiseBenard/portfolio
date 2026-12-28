@@ -1,6 +1,6 @@
 import { projects } from "./projects";
 
-type ProjectSlug = (typeof projects)[number]["slug"];
+export type ProjectSlug = (typeof projects)[number]["slug"];
 
 type Role = {
   dates: string;
@@ -9,9 +9,10 @@ type Role = {
 };
 
 type Study = Role & {
-  title: string;
+  headline: [string, string];
   summary: string;
-  sections: { heading: string; text: string }[];
+  tools: string;
+  sections: { heading: string; paragraphs: string[] }[];
 };
 
 const studies: Record<ProjectSlug, Study> = {
@@ -20,21 +21,31 @@ const studies: Record<ProjectSlug, Study> = {
     role: "Frontend Lead",
     contribution:
       "Led development of Vascon Bits, a shared component library that cut project delivery time by 10%. Introduced Jest and Cypress testing.",
-    title: "Cut delivery time by 10% with a shared component library.",
+    headline: ["A shared library for", "government software."],
     summary:
-      "At Vascon, our teams built software for government agencies in Nigeria’s oil and gas sector. I led the development of Vascon Bits, a library that gave those teams a shared set of interface components.",
+      "I led the development of Vascon Bits, a component library for teams building software for Nigerian government agencies. It helped us cut project delivery time by 10%.",
+    tools: "Vascon Bits, Jest, Cypress",
     sections: [
       {
-        heading: "What belongs in the library?",
-        text: "Consider two fields on an application form. One asks for a company name, the other for a permit number. Both need a label, a visible focus state and a way to explain an error. Each has its own rules for what counts as a valid answer.",
+        heading: "What should two forms share?",
+        paragraphs: [
+          "Our teams at Vascon worked with government agencies in Nigeria’s oil and gas sector. With each component we put in Vascon Bits, we had to decide how much of an agency’s way of working belonged in the library.",
+          "Take two fields you might find on an application form. One asks for a company name. The other asks for a permit number. They look almost identical, right up to the moment someone enters an invalid answer.",
+        ],
       },
       {
         heading: "Where I’d draw the line",
-        text: "I’d give the shared field the job of placing the error beside the input and associating the two for a screen reader. The application decides whether the permit number is valid. That way, a team can fix how errors are announced in every form without having to know the rules for issuing permits.",
+        paragraphs: [
+          "I’d let the application check the permit number and supply the error message. The shared field would put that message next to the input and connect the two so a screen reader can announce the error.",
+          "That split leaves each team with some validation code to write. In return, a change to the permit rules stays in one application. A fix to how the field announces errors can reach every team using the component.",
+        ],
       },
       {
-        heading: "What changed at Vascon",
-        text: "The library helped reduce project delivery time by 10%. I also led changes to our deployment pipeline and introduced testing with Jest and Cypress.",
+        heading: "The cost of a shared change",
+        paragraphs: [
+          "Reusing components saved us time, but a mistake in one shared field could affect several projects. Alongside the library, I introduced Jest and Cypress testing and led changes to our deployment pipeline.",
+          "My test for a reusable component is to ask who should have to review the next change. If a small change to a permit rule needs every team’s attention, the library knows too much about permits.",
+        ],
       },
     ],
   },
@@ -43,21 +54,31 @@ const studies: Record<ProjectSlug, Study> = {
     role: "Frontend Team Lead",
     contribution:
       "Rebuilt the dashboard in React and Next.js and led scheduling for staff and clients. The rewrite helped bring Livwell’s first customer on board.",
-    title: "Rebuilt a wellness dashboard and helped onboard the first customer.",
+    headline: ["One appointment,", "two calendars."],
     summary:
-      "A booking at a wellness business depends on who’s working and when a client can come in. I led the frontend team that built scheduling for both, alongside a rewrite of the dashboard.",
+      "At Livwell, I led the frontend team building scheduling for wellness businesses and their clients. Our dashboard rewrite helped the team bring its first customer on board.",
+    tools: "React, Next.js",
     sections: [
       {
-        heading: "The first customer",
-        text: "Livwell was building a set of tools for wellness businesses. I rewrote the dashboard in React and Next.js. That work helped us get the product into production and bring our first customer on board.",
+        heading: "Is Friday morning free?",
+        paragraphs: [
+          "Say you can make an appointment any time between ten and noon. The person you want to see works from nine to eleven. For an hour-long session, there’s just one start time that works for both of you.",
+          "Now put another booking at ten. The staff member is still on shift, but that appointment has disappeared from your options. That distinction matters on both sides of the desk.",
+        ],
       },
       {
-        heading: "Two views of one appointment",
-        text: "Imagine a client looking for a Friday appointment. They want to know which times are free. The owner needs to see who’s on shift and which appointments are already booked. I led the team that delivered scheduling for both groups.",
+        heading: "What each person needs to see",
+        paragraphs: [
+          "I rewrote the business dashboard in React and Next.js and led the frontend work on scheduling for staff and clients. A business owner needs to see shifts alongside existing bookings. A client just needs to pick a time they can book.",
+          "Giving each person their own view means there are two places to check when the rules change. I’d use the same Friday booking to test both. Once the owner sees the appointment on the schedule, a second client should no longer see ten as an option.",
+        ],
       },
       {
-        heading: "After the release",
-        text: "I changed how we managed versions, deployments and change logs. When it was time to update the board, the team could use the release history to explain what had shipped.",
+        heading: "Bringing our first customer on board",
+        paragraphs: [
+          "The rewrite helped us get the dashboard into production and onboard our first customer. I also changed how we managed versions, deployments and change logs. When the board asked what we’d shipped, we could walk through the release history.",
+          "I still like to start a scheduling discussion with a single appointment. Following it from one person’s screen to the other exposes the hard questions much sooner than reviewing each calendar on its own.",
+        ],
       },
     ],
   },
@@ -66,21 +87,31 @@ const studies: Record<ProjectSlug, Study> = {
     role: "Software Engineer",
     contribution:
       "Rebuilt the customer dashboard for cross-border payments in React and Next.js. Set a 250 ms response target for the NestJS API.",
-    title: "Set a 250 ms response target for a cross-border payments API.",
+    headline: ["How long until I", "see my balance?"],
     summary:
-      "Zynta helps people move money across Africa using local currencies and stablecoins. I rebuilt the customer dashboard and introduced a response time target for the API behind it.",
+      "I rebuilt Zynta’s dashboard for cross-border payments. On the server I could time an API request. On a customer’s phone, the clock runs until the balance appears.",
+    tools: "React, Next.js, NestJS",
     sections: [
       {
-        heading: "Waiting on a balance",
-        text: "Think about the moment you open a payments app to check whether money has arrived. The frame of the page can appear almost immediately. You’re still waiting until you can read the balance.",
+        heading: "Has the money arrived?",
+        paragraphs: [
+          "Zynta helps people move money across Africa using local currencies and stablecoins. Imagine opening the dashboard after someone tells you they’ve sent a payment. The page is there. The balance is still loading.",
+          "From the browser’s point of view, plenty has happened. From your side of the screen, the one question you came to answer is still open.",
+        ],
       },
       {
-        heading: "What the number means",
-        text: "I worked on the dashboard in React and Next.js and the API in NestJS. On the backend, I set a goal of 250 milliseconds for a response. That target covered one part of the wait.",
+        heading: "A budget for the API",
+        paragraphs: [
+          "I rebuilt the customer dashboard in React and Next.js. On the backend, I set a 250 ms response target for the NestJS API. It gave me a specific part of the wait to investigate when a request was slow.",
+          "That target covers the work on the server. Even if the API meets it, the request has to travel from the device, the response has to come back and the browser still has to draw the balance.",
+        ],
       },
       {
-        heading: "The customer’s clock",
-        text: "The request still has to reach the server, travel back to the device and turn into a number on the screen. To understand the customer’s experience, I’d start the clock when they open the page and stop it when the amount is readable.",
+        heading: "Where I’d start the clock",
+        paragraphs: [
+          "I’d measure the second interval from the moment someone opens the dashboard until the balance is readable. I’d keep the server timing for that same request alongside it.",
+          "If the API is within budget and the balance still takes a long time to appear, I’d look at when the page starts the request and what it waits for before displaying the amount. Those two timestamps can change which piece of code I work on next.",
+        ],
       },
     ],
   },
@@ -89,21 +120,31 @@ const studies: Record<ProjectSlug, Study> = {
     role: "Full Stack Developer",
     contribution:
       "Built the frontend and first admin dashboard for an AI product. Introduced TypeScript and worked on search visibility for RELEN.",
-    title: "Built the first admin dashboard for an AI product in development.",
+    headline: ["An AI team’s", "first dashboard."],
     summary:
-      "At Platform Technologies in Enugu, I built the frontend for a new product and introduced TypeScript to the codebase. I also worked on search visibility for the team’s RELEN project.",
+      "At Platform Technologies in Enugu, I built the frontend and the first admin dashboard for an AI product. I introduced TypeScript while the product was still in development.",
+    tools: "TypeScript",
     sections: [
       {
-        heading: "An internal audience",
-        text: "The product was still in development. My part was the frontend layer and the dashboard administrators would use to work with it.",
+        heading: "Building while the product changes",
+        paragraphs: [
+          "I worked on the screens administrators would use to run the product. I also advocated for NestJS on the backend. With both sides still taking shape, I needed a way to see which parts of the dashboard depended on each piece of data.",
+          "One question I care about on a dashboard is what an empty space means. Is there nothing to report, or are we still waiting for an answer?",
+        ],
       },
       {
-        heading: "Making a change visible",
-        text: "I introduced TypeScript to catch mistakes as the product changed. For example, suppose the API makes a number optional. Updating the type shows us where the dashboard still expects to receive a number every time.",
+        heading: "A zero is an answer",
+        paragraphs: [
+          "Here’s an example of why I introduced TypeScript. Suppose a dashboard shows a count. Yesterday the API always returned a number. Today it can leave the count out. Defaulting to zero would tell an administrator that someone counted the items and found none.",
+          "Making the count optional in the type lets the compiler point out code that still assumes a number. I’d show zero when the count is zero and mark the value as unavailable when it’s missing.",
+        ],
       },
       {
-        heading: "Alongside the dashboard",
-        text: "I also advocated for NestJS on the backend and worked on search engine optimisation for RELEN.",
+        heading: "What the types can tell us",
+        paragraphs: [
+          "TypeScript gave us a way to trace a change through the dashboard. The trade-off is that someone has to keep the definitions in step with the API. If the server quietly stops sending a value, the compiler has no way of knowing.",
+          "In an API review, I’d ask what an administrator would conclude if the value disappeared tomorrow. The answer tells us where we need to check the data as it arrives.",
+        ],
       },
     ],
   },
@@ -112,6 +153,7 @@ const studies: Record<ProjectSlug, Study> = {
 export const caseStudies = projects.map((project) => ({
   ...project,
   ...studies[project.slug],
+  title: studies[project.slug].headline.join(" "),
 }));
 
 const earlyRoles = {

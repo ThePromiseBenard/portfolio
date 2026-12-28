@@ -13,7 +13,7 @@ export default function Work() {
     <>
       <Opening
         section="work"
-        label="Work · 2022–25"
+        label="Project case studies"
         title={
           <>
             Selected <em>work.</em>
@@ -23,11 +23,13 @@ export default function Work() {
         {pages["/work"].description}
       </Opening>
       <div className={styles.index}>
-        {caseStudies.map(({ slug, name, dates, title, summary }) => (
+        {caseStudies.map(({ slug, name, dates, role, title, summary }) => (
           <article key={slug} className={shared.entry}>
             <div className={shared.side}>
               <span className={shared.label}>{name}</span>
-              <span>{dates}</span>
+              <span>
+                {role} · {dates}
+              </span>
             </div>
             <div>
               <h2>

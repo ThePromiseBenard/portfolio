@@ -36,6 +36,8 @@ Retain the year links. Consider the following edits to the timeline.
 
 ## Work and case studies
 
+Phase 5.4 update. Promise confirmed the 10% reduction at Vascon and chose explanatory diagrams for the four projects. The original suggestions below record the questions raised during the audit.
+
 Keep the project names, roles and dates easy to scan. The introductory count and the hard-coded date range will age as projects are added. The most useful introduction tells a reader what connects the projects.
 
 > I’ve worked on both sides of a booking, from the calendar a client sees to the dashboard a business uses. My other projects include cross-border payments, a shared component library and tools for an AI team.
@@ -114,7 +116,7 @@ The homepage action, contact section and CV use the same email address. The foot
 
 ## Decisions that affect more than one page
 
-1. **Vascon** — What did the 10% compare, and over what period? Without that context, use the library headline above.
+1. **Vascon** — Keep the confirmed 10% figure. Add the comparison period and baseline if those details become available.
 2. **Livwell** — When did the first customer join, and which part of the dashboard made onboarding possible?
 3. **Work history** — Which roles overlapped, and what should readers know about work since 2025? Month ranges are enough if the engagements were concurrent.
 4. **Writing** — Which finished essay, if any, should lead the archive at launch? The existing empty state can point readers to YouTube until one is ready.

@@ -101,6 +101,36 @@ test("the selected work leads to four case studies and the CV", async ({ page })
   }
 });
 
+test.describe("case studies without scripting", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("each diagram explains the decision and readers can follow the project order", async ({
+    page,
+  }) => {
+    const diagrams = {
+      vascon: /shared field/i,
+      livwell: /10 am.*11 am/i,
+      zynta: /250 ms.*target/i,
+      platform: /zero.*missing/i,
+    };
+    const first = `/work/${projects[0].slug}`;
+    await page.goto(first);
+    const study = page.getByRole("article");
+    for (const project of projects) {
+      await expect(page).toHaveURL(`/work/${project.slug}`);
+      await expect(study.getByRole("img", { name: diagrams[project.slug] })).toBeVisible();
+      await expect(study.getByRole("figure").locator("figcaption")).not.toBeEmpty();
+      if (project.slug === "vascon") await expect(study).toContainText("10%");
+      if (project.slug === "zynta")
+        await expect(study).toContainText("250 ms response target");
+      const next = study.getByRole("link", { name: /Next case study/ });
+      await next.focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect(page).toHaveURL(first);
+  });
+});
+
 test("years preview milestones and jump to keyboard-focusable stories", async ({ page }) => {
   await page.goto("/about");
   const scale = page.getByRole("navigation", { name: "Jump to a year" });
@@ -158,7 +188,13 @@ test("the printable CV fits one sheet and omits site controls", async ({ page, i
 
 test("portfolio pages fit narrow screens without horizontal scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const route of ["/about", "/work", "/work/livwell", "/writing", "/cv"]) {
+  for (const route of [
+    "/about",
+    "/work",
+    ...projects.map(({ slug }) => `/work/${slug}`),
+    "/writing",
+    "/cv",
+  ]) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.locator("html").evaluate((el) => el.scrollWidth), route).toBe(320);

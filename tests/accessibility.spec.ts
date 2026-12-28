@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { projects } from "../src/content/projects";
 import { dataset, projectId } from "../src/sanity/project";
 
 async function checkPage(page: Page, name: string) {
@@ -19,7 +20,14 @@ async function checkPage(page: Page, name: string) {
 }
 
 test("public pages meet automated accessibility checks", async ({ page }) => {
-  const routes = ["/", "/about", "/work", "/work/vascon", "/cv", "/writing"];
+  const routes = [
+    "/",
+    "/about",
+    "/work",
+    ...projects.map(({ slug }) => `/work/${slug}`),
+    "/cv",
+    "/writing",
+  ];
   if (projectId && dataset) routes.push("/writing/echo");
   for (const route of routes) {
     await page.goto(route);

@@ -29,7 +29,7 @@ export const pages = {
   "/work": {
     title: "Work",
     description:
-      "Four projects in payments, wellness, public services and AI. I worked on the interfaces, the APIs behind them and the tools we used to ship them.",
+      "I’ve built both sides of a booking, from a client’s calendar to a business owner’s dashboard. Other projects took me into payments, government software and AI.",
   },
   "/writing": {
     title: "Writing",

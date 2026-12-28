@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
 import shared from "@/components/portfolio/sections.module.css";
-import styles from "@/components/writing/reader.module.css";
 import { StructuredData } from "@/components/portfolio/structured-data";
 import { studyMetadata, person } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 import { caseStudies } from "@/content/career";
+import { StudyDiagram } from "./diagram";
+import styles from "./study.module.css";
 
 type Props = PageProps<"/work/[slug]">;
 
@@ -27,9 +27,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function CaseStudy(props: Props) {
-  const { slug, title, name, dates, role, summary, sections } = await getStudy(props);
+  const study = await getStudy(props);
+  const { slug, title, headline, name, dates, summary, role, tools, sections } = study;
+  const next = caseStudies[(caseStudies.indexOf(study) + 1) % caseStudies.length];
+
   return (
-    <div className={styles.viewport}>
+    <article className={styles.study}>
       <StructuredData
         data={{
           "@type": "CreativeWork",
@@ -39,34 +42,52 @@ export default async function CaseStudy(props: Props) {
           description: summary,
         }}
       />
-      <article className={styles.reader}>
-        <header>
-          <Link href="/work" className={shared.link}>
-            All work
-          </Link>
-          <h1>{title}</h1>
-          <div className={styles.byline}>
-            <span>{name}</span>
-            <span>
-              {role} · {dates}
-            </span>
-          </div>
-          <p className={styles.lead}>{summary}</p>
-        </header>
-        <div className={styles.body}>
-          {sections.map(({ heading, text }) => (
-            <Fragment key={heading}>
-              <h2>{heading}</h2>
-              <p>{text}</p>
-            </Fragment>
-          ))}
+      <header className={styles.opening}>
+        <div>
+          <p className={shared.label}>
+            {name} · {dates}
+          </p>
+          <h1>
+            {headline[0]} <em>{headline[1]}</em>
+          </h1>
+          <p className={styles.summary}>{summary}</p>
         </div>
-        <footer className={styles.end}>
+        <StudyDiagram project={slug} />
+      </header>
+      <div className={styles.story}>
+        <div className={styles.details}>
+          <dl>
+            <dt className={shared.label}>My role</dt>
+            <dd>{role}</dd>
+            <dt className={shared.label}>Tools</dt>
+            <dd>{tools}</dd>
+          </dl>
           <Link className={shared.link} href="/cv">
             See my CV
           </Link>
-        </footer>
-      </article>
-    </div>
+        </div>
+        <div className={styles.prose}>
+          {sections.map(({ heading, paragraphs }) => (
+            <section key={heading}>
+              <h2>{heading}</h2>
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+      <nav className={styles.more} aria-label="Case studies">
+        <Link href="/work" className={shared.link}>
+          All work
+        </Link>
+        {next && next !== study && (
+          <Link href={`/work/${next.slug}`} className={styles.next}>
+            <span className={shared.label}>Next case study</span>
+            {next.name}
+          </Link>
+        )}
+      </nav>
+    </article>
   );
 }
