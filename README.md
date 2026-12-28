@@ -33,6 +33,8 @@ After editing the schema, run `pnpm studio:validate` and `pnpm studio:typegen`. 
 
 ## Verification
 
+The [Portfolio quality workflow](.github/workflows/quality.yml) runs on pushes and pull requests. It checks the code, builds the production site and tests it with local articles. See [continuous integration](docs/quality.md#continuous-integration) for how to reproduce the run or inspect a failed browser test.
+
 ```sh
 pnpm check
 pnpm build
