@@ -7,6 +7,7 @@ import { ArticleBody, ArticleFigure, articleSections, type BodyComponents } from
 import { Contents } from "./contents";
 import { ShareArticle } from "./copy-button";
 import { PublicationDate } from "./date";
+import { EssayLink } from "./essay-link";
 import styles from "./reader.module.css";
 import shared from "@/components/portfolio/sections.module.css";
 
@@ -88,9 +89,7 @@ export function ArticleReader({ article, components, preview, shareUrl }: Props)
                       <span className={shared.label}>{categoryName(item.category)}</span>
                     )}
                     <h3>
-                      <Link {...linkProps} href={`/writing/${item.slug}`}>
-                        {item.title}
-                      </Link>
+                      <EssayLink {...linkProps} essay={item} />
                     </h3>
                     <p>{item.summary}</p>
                     <PublicationDate value={item.publishedAt} />

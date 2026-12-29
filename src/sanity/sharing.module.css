@@ -10,6 +10,7 @@
   color: var(--ink);
   font:
     450 15px/1.5 var(--font-sans),
+    "Sans Fallback",
     sans-serif;
   overflow-wrap: anywhere;
   container-type: inline-size;
@@ -25,6 +26,7 @@
   & h2 {
     font:
       460 28px/1.2 var(--font-display),
+      "Display Fallback",
       serif;
     letter-spacing: -0.03em;
     margin: 0 0 16px;

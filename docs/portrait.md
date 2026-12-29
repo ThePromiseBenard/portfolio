@@ -40,3 +40,12 @@ An essay ends with its topics in a labelled row, then up to two columns of essay
 - Check that Escape closes either menu and restores focus. Follow a year link and check that focus reaches the story. Test the contact link after navigating between pages.
 - Check the CV on both A4 and US Letter. Keep the email and all seven roles visible and omit the site controls.
 - Maintain the prototype’s quiet layout. Leave out the comparison picker, alternate designs, Lab and decorative arrows.
+
+## Loading without movement
+
+Reserve the final size of anything that arrives late. Do not hide, fade or delay content to disguise a jump.
+
+- [skeleton.tsx](../src/components/skeleton.tsx) provides `Bar`, `Lines` and `LoadingStatus`. Put bars inside the same elements and classes as the real content, so each line keeps its height. Show text you already have instead of a bar.
+- Bars wait 120 ms before appearing, so a fast response does not flash. Reduced motion removes the moving light.
+- [fonts.css](../src/app/fonts.css) stretches system fonts to the measured width of each web font. Use `--display-large` for headings with `"opsz" 132`, `--display-title` for wide essay titles and `--display` elsewhere. Measure again if you replace a font file.
+- [loading.spec.ts](../tests/loading.spec.ts) delays the fonts and an essay, then checks that the page stays still.

@@ -45,7 +45,7 @@
   color: var(--faint);
 }
 
-.topics a {
+.topics > * {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);

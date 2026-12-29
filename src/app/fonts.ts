@@ -1,4 +1,6 @@
 import localFont from "next/font/local";
+// Hand-measured fallbacks. The generated ones ignore the optical sizes in Fraunces.
+import "./fonts.css";
 
 const display = localFont({
   src: [
@@ -6,7 +8,7 @@ const display = localFont({
     { path: "./fonts/fraunces-italic.woff2", weight: "100 900", style: "italic" },
   ],
   variable: "--font-display",
-  adjustFontFallback: "Times New Roman",
+  adjustFontFallback: false,
   display: "swap",
 });
 
@@ -16,7 +18,7 @@ const body = localFont({
     { path: "./fonts/newsreader-italic.woff2", weight: "200 800", style: "italic" },
   ],
   variable: "--font-body",
-  adjustFontFallback: "Times New Roman",
+  adjustFontFallback: false,
   display: "swap",
 });
 
@@ -24,16 +26,16 @@ const sans = localFont({
   src: "./fonts/instrument-sans.woff2",
   weight: "400 700",
   variable: "--font-sans",
+  adjustFontFallback: false,
   display: "swap",
-  preload: false,
 });
 
 const mono = localFont({
   src: "./fonts/ibm-plex-mono.woff2",
   weight: "400",
   variable: "--font-mono",
+  adjustFontFallback: false,
   display: "swap",
-  preload: false,
 });
 
 export const fontVariables = [

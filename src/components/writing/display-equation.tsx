@@ -20,7 +20,7 @@ export function DisplayEquation({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <div>
+    <div className={styles.equationBlock}>
       <div
         ref={area}
         className={styles.equation}

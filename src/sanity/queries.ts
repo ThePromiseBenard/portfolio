@@ -2,12 +2,14 @@ import { defineQuery } from "next-sanity";
 
 const articles = `*[_type == "article" && defined(slug.current) && defined(publishedAt)]`;
 const ordered = `${articles} | order(publishedAt desc, _id asc)`;
-const listing = `{_id, title, "slug": slug.current, category, publishedAt, summary}`;
+// The cover and heading count let the loading state match the essay before its body arrives.
+const link = `_id, title, "slug": slug.current, category, publishedAt,
+  "cover": cover{asset, crop},
+  "headings": count(body[_type == "block" && style in ["h2", "h3"]])`;
+const listing = `{${link}, summary}`;
 
 export const ARCHIVE_QUERY = defineQuery(`${ordered}${listing}`);
-export const RECENT_QUERY = defineQuery(
-  `${ordered}[0...3]{_id, title, "slug": slug.current, category}`,
-);
+export const RECENT_QUERY = defineQuery(`${ordered}[0...3]{${link}}`);
 
 const bySlug = `${articles}[slug.current == $slug][0]`;
 export const EXISTS_QUERY = defineQuery(`defined(${bySlug}._id)`);

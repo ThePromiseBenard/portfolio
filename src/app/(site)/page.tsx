@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Portrait } from "@/components/portrait/portrait";
-import { SelectedWork } from "@/components/portfolio/sections";
+import { SelectedWork, SelectedWriting } from "@/components/portfolio/sections";
 import { RecentWriting } from "@/components/writing/recent";
 import { StructuredData } from "@/components/portfolio/structured-data";
 import { pageMetadata, person } from "@/lib/metadata";
@@ -17,7 +17,7 @@ export default function Home() {
       />
       <Portrait />
       <SelectedWork />
-      <Suspense fallback={null}>
+      <Suspense fallback={<SelectedWriting />}>
         <RecentWriting />
       </Suspense>
     </>

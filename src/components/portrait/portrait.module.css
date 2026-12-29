@@ -16,6 +16,7 @@
 }
 .name {
   margin-block: 26px 36px;
+  font-family: var(--display-large);
   font-size: min(15cqi, 86px);
   font-weight: 460;
   line-height: 0.97;

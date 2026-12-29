@@ -4,6 +4,7 @@ import { SearchIcon } from "@sanity/icons/Search";
 import { useEffect, useState } from "react";
 import { useDocumentStore, useWorkspace } from "sanity";
 import { IntentLink } from "sanity/router";
+import { Bar, LoadingStatus } from "../components/skeleton";
 import { categories } from "./categories";
 import {
   calendarDate,
@@ -33,7 +34,11 @@ export function WritingDesk() {
         { perspective: "raw", apiVersion: "2026-02-01", tag: "writing-desk" },
       )
       .subscribe({
-        next: (result) => setArticles(deskArticles(result)),
+        next: (result) => {
+          const list = deskArticles(result);
+          rememberCounts(list);
+          setArticles(list);
+        },
         error: () => setArticles("error"),
       });
     return () => subscription.unsubscribe();
@@ -71,7 +76,7 @@ export function DeskView({
           </IntentLink>
         </header>
         {articles === null ? (
-          <p role="status">Loading articles…</p>
+          <DeskSkeleton />
         ) : articles === "error" ? (
           <p role="alert">
             Couldn’t load your articles.{" "}
@@ -81,12 +86,75 @@ export function DeskView({
           </p>
         ) : (
           <>
-            <Unfinished articles={articles.filter(deskFilters.Drafts).slice(0, 3)} />
+            <Unfinished
+              articles={articles.filter(deskFilters.Drafts).slice(0, unfinishedLimit)}
+            />
             <ArticleList articles={articles} />
           </>
         )}
       </div>
     </section>
+  );
+}
+
+const countsKey = "writing-desk:counts";
+const unfinishedLimit = 3;
+
+// The last visit is the best guess at how much is about to arrive.
+function rememberCounts(articles: Articles) {
+  const drafts = articles.filter(deskFilters.Drafts).length;
+  try {
+    localStorage.setItem(countsKey, JSON.stringify([drafts, articles.length]));
+  } catch {
+    // Private windows can refuse storage. The defaults below still apply.
+  }
+}
+
+function lastCounts(): [unfinished: number, rows: number] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(countsKey) ?? "");
+    if (Array.isArray(saved) && saved.every((count) => Number.isInteger(count)))
+      return [Math.min(saved[0], unfinishedLimit), Math.min(saved[1], 12)];
+  } catch {
+    // Nothing saved yet.
+  }
+  return [unfinishedLimit, 8];
+}
+
+function DeskSkeleton() {
+  const [[unfinished, rows]] = useState(lastCounts);
+  return (
+    <div aria-busy="true">
+      <LoadingStatus>Loading articles…</LoadingStatus>
+      <div aria-hidden="true" inert>
+        {unfinished > 0 && (
+          <section data-unfinished>
+            <h2>Pick up where you left off</h2>
+            <ul>
+              {Array.from({ length: unfinished }, (_, index) => (
+                <li key={index}>
+                  <a>
+                    <span>
+                      <Bar width="84px" />
+                    </span>
+                    <strong>
+                      <Bar width={index % 2 ? "64%" : "82%"} />
+                    </strong>
+                    <span>
+                      <Bar width="58%" />
+                    </span>
+                    <time>
+                      <Bar width="108px" />
+                    </time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <ArticleList articles={[]} loadingRows={rows} />
+      </div>
+    </div>
   );
 }
 
@@ -111,7 +179,13 @@ function Unfinished({ articles }: { articles: Articles }) {
   );
 }
 
-function ArticleList({ articles }: { articles: Articles }) {
+function ArticleList({
+  articles,
+  loadingRows = 0,
+}: {
+  articles: Articles;
+  loadingRows?: number;
+}) {
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -126,7 +200,7 @@ function ArticleList({ articles }: { articles: Articles }) {
     setQuery("");
   }
 
-  if (!articles.length) {
+  if (!articles.length && !loadingRows) {
     return (
       <div data-empty>
         <h2>No articles yet</h2>
@@ -148,7 +222,7 @@ function ArticleList({ articles }: { articles: Articles }) {
               aria-pressed={filter === name}
               onClick={() => setFilter(name)}
             >
-              {name} <span>{count}</span>
+              {name} <span>{loadingRows ? "–" : count}</span>
             </button>
           );
         })}
@@ -194,10 +268,14 @@ function ArticleList({ articles }: { articles: Articles }) {
         </span>
       </div>
       <div data-result>
-        <span role="status">
-          {matches.length
-            ? `${matches.length} ${matches.length === 1 ? "article" : "articles"}`
-            : "No matching articles."}
+        <span role={loadingRows ? undefined : "status"}>
+          {loadingRows ? (
+            <Bar width="74px" />
+          ) : matches.length ? (
+            `${matches.length} ${matches.length === 1 ? "article" : "articles"}`
+          ) : (
+            "No matching articles."
+          )}
         </span>
         {filtered && (
           <button type="button" onClick={reset}>
@@ -206,6 +284,24 @@ function ArticleList({ articles }: { articles: Articles }) {
         )}
       </div>
       <ul data-library aria-label="Articles">
+        {Array.from({ length: loadingRows }, (_, index) => (
+          <li key={index}>
+            <a>
+              <strong>
+                <Bar width={(["62%", "78%", "51%", "70%"] as const)[index % 4]!} />
+              </strong>
+              <span>
+                <Bar width="86px" />
+              </span>
+              <span>
+                <Bar width="72px" />
+              </span>
+              <time>
+                <Bar width="104px" />
+              </time>
+            </a>
+          </li>
+        ))}
         {matches.map(({ id, title, category, status, updatedAt, publishedAt, liveSlug }) => (
           <li key={id}>
             <IntentLink intent="edit" params={{ type: "article", id }}>

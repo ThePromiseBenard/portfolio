@@ -63,6 +63,8 @@ test("the preview uses the reader and sends links outside the editor", async () 
           category: "engineering",
           publishedAt: "2026-01-01T23:30:00Z",
           summary: "A request in a queue.",
+          cover: null,
+          headings: 0,
         },
       ]}
     />,

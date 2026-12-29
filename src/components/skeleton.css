@@ -1,0 +1,66 @@
+/* Loading placeholders for the site and Studio. Each bar sits inside a normal line of
+   text, so a line keeps the height it will have once the words arrive. */
+[data-bar] {
+  display: inline-block;
+  max-width: 100%;
+  height: 0.62em;
+  border-radius: min(0.2em, 6px);
+  background: color-mix(in srgb, currentColor 17%, transparent);
+}
+[data-line] {
+  display: block;
+}
+[data-bar],
+[data-block] {
+  position: relative;
+  overflow: clip;
+  /* A fast response replaces the page before anything flashes. */
+  animation: skeleton-appear 200ms ease 120ms backwards;
+}
+[data-block] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+[data-loading] {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Every bar shows its part of one wide light, so they read as a single pass. */
+[data-bar]::after,
+[data-block]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 560px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, currentColor 16%, transparent),
+    transparent
+  );
+  transform: translateX(-560px);
+  animation: skeleton-sweep 1.6s linear infinite;
+}
+
+@keyframes skeleton-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(1100px);
+  }
+}
+@media (min-width: 681px) {
+  [data-line="phone"] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-bar], [data-block])::after {
+    content: none;
+  }
+}

@@ -1,7 +1,6 @@
-import { Selection } from "@/components/portfolio/sections";
+import { SelectedWriting } from "@/components/portfolio/sections";
 import { reportFailure } from "@/lib/monitoring";
 import { connection } from "next/server";
-import { categoryName } from "@/sanity/categories";
 import { getRecentArticles } from "@/sanity/published";
 
 export async function RecentWriting() {
@@ -13,16 +12,5 @@ export async function RecentWriting() {
   });
   if (!articles.length) return null;
 
-  return (
-    <Selection
-      heading="Writing"
-      href="/writing"
-      action="All essays"
-      items={articles.map((article) => ({
-        href: `/writing/${article.slug}`,
-        label: categoryName(article.category) ?? "Essay",
-        title: article.title,
-      }))}
-    />
-  );
+  return <SelectedWriting essays={articles} />;
 }

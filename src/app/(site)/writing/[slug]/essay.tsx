@@ -9,22 +9,18 @@ import { essayMetadata, essaySchema } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 import { getArticle } from "@/sanity/published";
 
-// Let the server deliver the essay in the initial HTML, including to readers
-// who cannot run the script that replaces a streamed loading shell.
-export const instant = false;
-
 const components = articleComponents(CodeBlock);
 
-type Props = PageProps<"/writing/[slug]">;
+type Props = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function essayPageMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();
   return essayMetadata(slug, article);
 }
 
-export default async function ArticlePage({ params }: Props) {
+export async function Essay({ params }: Props) {
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();

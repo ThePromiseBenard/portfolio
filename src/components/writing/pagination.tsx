@@ -1,19 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { pageSlots } from "@/lib/pagination";
 import styles from "./writing.module.css";
+
+// The browser already has every summary, so changing topic or page never waits for the
+// server. The links stay real for new tabs, sharing and readers without JavaScript.
+export function showInPlace(event: MouseEvent<HTMLAnchorElement>) {
+  const { metaKey, ctrlKey, shiftKey, altKey, currentTarget } = event;
+  if (metaKey || ctrlKey || shiftKey || altKey) return false;
+  event.preventDefault();
+  if (currentTarget.href !== window.location.href)
+    window.history.pushState(null, "", currentTarget.href);
+  return true;
+}
 
 type Props = { page: number; total: number; category?: string };
 
 export function Pagination({ page, total, category }: Props) {
   const turned = useRef(false);
-  useEffect(() => {
-    // Next.js scrolls to the list but leaves focus on the old link.
-    if (turned.current) document.getElementById("essays")?.focus({ preventScroll: true });
+  useLayoutEffect(() => {
+    const list = turned.current && document.getElementById("essays");
     turned.current = false;
+    if (!list) return;
+    list.scrollIntoView({ behavior: "instant" });
+    list.focus({ preventScroll: true });
   }, [page]);
+  function turn(event: MouseEvent<HTMLAnchorElement>) {
+    turned.current = showInPlace(event);
+  }
   if (total < 2) return null;
   const href = (number: number) => ({
     pathname: "/writing" as const,
@@ -22,17 +38,9 @@ export function Pagination({ page, total, category }: Props) {
     hash: "essays",
   });
   return (
-    <nav
-      className={styles.pages}
-      aria-label="Pages of essays"
-      onClick={(event) => {
-        // A modified click opens another tab and leaves this page as it is.
-        const { metaKey, ctrlKey, shiftKey, altKey } = event;
-        turned.current = !(metaKey || ctrlKey || shiftKey || altKey);
-      }}
-    >
+    <nav className={styles.pages} aria-label="Pages of essays">
       {page > 1 && (
-        <Link href={href(page - 1)} rel="prev">
+        <Link href={href(page - 1)} prefetch={false} onClick={turn} rel="prev">
           Newer
         </Link>
       )}
@@ -44,6 +52,8 @@ export function Pagination({ page, total, category }: Props) {
             ) : (
               <Link
                 href={href(slot)}
+                prefetch={false}
+                onClick={turn}
                 aria-label={`Page ${slot}`}
                 aria-current={slot === page ? "page" : undefined}
               >
@@ -57,7 +67,7 @@ export function Pagination({ page, total, category }: Props) {
         Page {page} of {total}
       </p>
       {page < total && (
-        <Link href={href(page + 1)} rel="next">
+        <Link href={href(page + 1)} prefetch={false} onClick={turn} rel="next">
           Older
         </Link>
       )}

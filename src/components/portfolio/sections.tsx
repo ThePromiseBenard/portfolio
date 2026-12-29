@@ -1,16 +1,20 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { caseStudies } from "@/content/career";
 import { profile } from "@/content/profile";
+import { Bar, LoadingStatus } from "@/components/skeleton";
+import { EssayLink, type EssaySummary } from "@/components/writing/essay-link";
+import { categoryName } from "@/sanity/categories";
 import styles from "./sections.module.css";
 
 type SelectionProps = {
   heading: string;
   href: "/work" | "/writing";
   action: string;
-  items: { href: `/work/${string}` | `/writing/${string}`; label: string; title: string }[];
+  children: ReactNode;
 };
 
-export function Selection({ heading, href, action, items }: SelectionProps) {
+function Selection({ heading, href, action, children }: SelectionProps) {
   return (
     <section className={styles.band} aria-label={heading}>
       <div className={styles.caption}>
@@ -19,32 +23,65 @@ export function Selection({ heading, href, action, items }: SelectionProps) {
           {action}
         </Link>
       </div>
-      <ul className={styles.list}>
-        {items.map((item) => (
-          <li key={item.href}>
-            <Link href={item.href}>
-              <span className={styles.label}>{item.label}</span>
-              <span>{item.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {children}
     </section>
   );
 }
 
 export function SelectedWork() {
   return (
-    <Selection
-      heading="Selected work"
-      action="All projects"
-      href="/work"
-      items={caseStudies.slice(0, 3).map(({ slug, name, dates, title }) => ({
-        href: `/work/${slug}`,
-        label: `${name} · ${dates}`,
-        title,
-      }))}
-    />
+    <Selection heading="Selected work" action="All projects" href="/work">
+      <ul className={styles.list}>
+        {caseStudies.slice(0, 3).map(({ slug, name, dates, title }) => (
+          <li key={slug}>
+            <Link href={`/work/${slug}`}>
+              <span className={styles.label}>
+                {name} · {dates}
+              </span>
+              <span>{title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Selection>
+  );
+}
+
+// Without essays yet, hold the space for the three that usually arrive.
+export function SelectedWriting({ essays }: { essays?: EssaySummary[] }) {
+  return (
+    <Selection heading="Writing" action="All essays" href="/writing">
+      {essays ? (
+        <ul className={styles.list}>
+          {essays.map((essay) => (
+            <li key={essay._id}>
+              <EssayLink essay={essay}>
+                <span className={styles.label}>{categoryName(essay.category) ?? "Essay"}</span>
+                <span>{essay.title}</span>
+              </EssayLink>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div aria-busy="true">
+          <LoadingStatus>Loading essays…</LoadingStatus>
+          <ul className={styles.list} aria-hidden="true">
+            {(["68%", "81%", "57%"] as const).map((width) => (
+              <li key={width}>
+                <div>
+                  <span className={styles.label}>
+                    <Bar width="104px" />
+                  </span>
+                  <span>
+                    <Bar width={width} />
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Selection>
   );
 }
 

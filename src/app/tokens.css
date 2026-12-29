@@ -6,10 +6,12 @@
   --accent: #bfc1fc;
   --line: color-mix(in srgb, var(--ink) 12%, transparent);
   --panel: color-mix(in srgb, var(--paper) 98%, var(--ink));
-  --text: var(--font-body), Georgia, serif;
-  --display: var(--font-display), Georgia, serif;
-  --sans: var(--font-sans), Arial, sans-serif;
-  --mono: var(--font-mono), monospace;
+  --text: var(--font-body), "Body Fallback", Georgia, serif;
+  --display: var(--font-display), "Display Fallback", Georgia, serif;
+  --display-title: var(--font-display), "Display Title Fallback", Georgia, serif;
+  --display-large: var(--font-display), "Display Large Fallback", Georgia, serif;
+  --sans: var(--font-sans), "Sans Fallback", Arial, sans-serif;
+  --mono: var(--font-mono), "Mono Fallback", monospace;
   --page-width: 1100px;
   --gutter: 24px;
   --section-gap: 72px;

@@ -23,5 +23,10 @@ export function LocalTime() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  return <span>{time && <time dateTime={time}>{time}</time>} WAT</span>;
+  return (
+    <span>
+      {/* The monospaced dashes hold the width of the time. */}
+      {time ? <time dateTime={time}>{time}</time> : <span aria-hidden="true">--:--</span>} WAT
+    </span>
+  );
 }

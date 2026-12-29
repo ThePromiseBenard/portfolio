@@ -11,6 +11,7 @@
 
   & h1 {
     margin: 22px 0 26px;
+    font-family: var(--display-large);
     font-size: clamp(44px, 5.6vw, 64px);
     line-height: 1.05;
     font-weight: 470;
@@ -25,6 +26,14 @@
   & p:first-child {
     color: var(--accent);
   }
+}
+
+.loadingDiagram {
+  justify-self: center;
+  width: 100%;
+  max-width: 432px;
+  aspect-ratio: 360/224;
+  border-radius: 10px;
 }
 
 .summary {

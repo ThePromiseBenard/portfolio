@@ -7,8 +7,8 @@ const theme = buildTheme({
 });
 
 // The Studio layout supplies these variables with the site's font files.
-const sans = "var(--font-sans), -apple-system, sans-serif";
-const mono = "var(--font-mono), ui-monospace, monospace";
+const sans = "var(--font-sans), 'Sans Fallback', -apple-system, sans-serif";
+const mono = "var(--font-mono), 'Mono Fallback', ui-monospace, monospace";
 
 function brandFonts<T extends typeof theme.fonts>(fonts: T): T {
   return {
