@@ -58,7 +58,7 @@ pnpm test:e2e
 ## Editing the site
 
 - [Profile](src/content/profile.ts) owns the public identity, biography and contact details. Keep the homepage photograph in the [portrait component](src/components/portrait/portrait.tsx).
-- [Career](src/content/career.ts) holds the timeline, experience, education and case studies. Keep the [project slugs](src/content/projects.ts) stable so existing links to case studies keep working.
+- [Career](src/content/career.ts) holds the About stories, experience, education and case studies. Keep the [project slugs](src/content/projects.ts) stable so existing links to case studies keep working.
 - [Design tokens](src/app/tokens.css) define the shared colours, font roles, spacing and motion. [Portrait specifications](docs/portrait.md) describe the layout and interaction checks.
 - [Content review](docs/content-review.md) records the naming choices, suggested copy and career details to confirm before launch.
 - [Content architecture](docs/content.md) describes the boundary between repository content and Sanity articles.

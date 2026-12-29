@@ -1,16 +1,18 @@
-import { StructuredData } from "@/components/portfolio/structured-data";
-import { pages, siteUrl } from "@/lib/site";
-import { pageMetadata, person } from "@/lib/metadata";
+import Image from "next/image";
 import Link from "next/link";
-import { Opening } from "@/components/portfolio/opening";
-import { SelectedWork } from "@/components/portfolio/sections";
 import shared from "@/components/portfolio/sections.module.css";
+import { StructuredData } from "@/components/portfolio/structured-data";
+import engineer from "@/components/portrait/engineer.webp";
 import { milestones } from "@/content/career";
 import { profile } from "@/content/profile";
-import { Timeline } from "./timeline";
+import { pageMetadata, person } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site";
+import { Strands } from "./strands";
 import styles from "./about.module.css";
 
 export const metadata = pageMetadata("/about");
+
+const threadNames = { physics: "Physics", teaching: "Teaching", building: "Building" };
 
 export default function About() {
   return (
@@ -18,22 +20,41 @@ export default function About() {
       <StructuredData
         data={{ "@type": "ProfilePage", url: siteUrl("/about"), mainEntity: person }}
       />
-      <Opening
-        section="about"
-        label={`About · ${profile.name}`}
-        title={
-          <>
-            Where it <em>started.</em>
-          </>
-        }
-      >
-        {pages["/about"].description} Pick a year to read the story.
-      </Opening>
-      <Timeline years={milestones.map(({ year, title }) => ({ year, title }))}>
-        {milestones.map(({ year, title, story, project }) => (
-          <article key={year} className={styles.event} id={`year-${year}`} tabIndex={-1}>
-            <time dateTime={year}>{year}</time>
-            <div>
+      <header className={styles.opening}>
+        <div>
+          <p className={`${shared.label} ${styles.label}`}>About · {profile.name}</p>
+          <h1>
+            I build things. I also <em>explain them.</em>
+          </h1>
+          <p className={styles.intro}>{profile.bio}</p>
+        </div>
+        <div className={styles.photo}>
+          <Image
+            src={engineer}
+            alt="Promise in glasses and a black shirt, resting a hand on their chin."
+            sizes="(max-width: 790px) 52vw, 250px"
+            loading="eager"
+          />
+        </div>
+      </header>
+      <section className={styles.map} aria-label="Career story">
+        {milestones.map(({ year, title, thread, story, project }, index) => (
+          <article
+            key={year}
+            id={`year-${year}`}
+            tabIndex={-1}
+            className={styles.row}
+            data-thread={thread}
+          >
+            <Strands
+              thread={thread}
+              parts={thread === "physics" && milestones[index + 1]?.thread !== "physics"}
+            />
+            <div className={styles.story}>
+              <p className={styles.meta}>
+                <time dateTime={year}>{year}</time>
+                <span>{threadNames[thread]}</span>
+              </p>
               <h2>{title}</h2>
               <p>{story}</p>
               {project && (
@@ -44,8 +65,17 @@ export default function About() {
             </div>
           </article>
         ))}
-      </Timeline>
-      <SelectedWork />
+        <div className={styles.end}>
+          <Strands thread="building" joins />
+          <p>I still do both.</p>
+          <Link href="/work" className={shared.link}>
+            See the work
+          </Link>
+          <Link href="/writing" className={shared.link}>
+            Read the writing
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

@@ -189,41 +189,51 @@ export const tools =
 export const community =
   "Tech educator on YouTube, Anambra Tech Community volunteer and speaker at GDG Enugu in 2022.";
 
+// The About page draws one line for each. They share a line through the physics years.
+export type Thread = "physics" | "teaching" | "building";
+
 export const milestones = [
   {
     year: education.start,
     title: "Studying physics in Abuja.",
+    thread: "physics",
     story: `I went to the ${education.school} for a degree in physics. It was my first long stretch of learning to describe something complicated in a few lines.`,
   },
   {
     year: education.end,
     title: "A degree and a new question.",
+    thread: "physics",
     story: `I finished my ${education.degree}. The next thing I wanted to learn was how to make things work on the web.`,
   },
   {
     year: earlyRoles.hub.dates,
     title: "Six beginners in Uyo.",
+    thread: "teaching",
     story: `I joined ${earlyRoles.hub.name}, led a team of five other trainees and presented our project. I also helped classmates get comfortable with the material.`,
   },
   {
     year: "2019",
     title: "Websites for real clients.",
+    thread: "building",
     story: `At ${earlyRoles.dreams.name} I built and launched websites and integrated the team’s chatbot into client projects.`,
   },
   {
     year: "2020",
     title: "An independent stretch.",
+    thread: "building",
     story: `I started taking on freelance work through ${earlyRoles.upwork.name}. Over two years I helped clients in different countries rebuild their web applications.`,
   },
   {
     year: "2022",
     title: "Back to teaching.",
+    thread: "teaching",
     story:
       "I started teaching on YouTube, volunteered with the Anambra Tech Community and spoke at Google Developer Group Enugu.",
   },
   {
     year: "2023",
     title: "A first customer.",
+    thread: "building",
     story:
       "At Livwell, I led the frontend team working on scheduling for wellness businesses. Our dashboard rewrite helped the team welcome its first customer.",
     project: "livwell",
@@ -231,6 +241,7 @@ export const milestones = [
   {
     year: "2024",
     title: "Working across borders.",
+    thread: "building",
     story:
       "I joined Zynta to work on cross-border payments in Africa. My work took me from the customer dashboard down to the API.",
     project: "zynta",
@@ -238,8 +249,15 @@ export const milestones = [
   {
     year: studies.vascon.dates,
     title: "A library for the team.",
+    thread: "building",
     story:
       "I led the development of Vascon Bits, a component library for teams building software for Nigerian government agencies.",
     project: "vascon",
   },
-] satisfies { year: string; title: string; story: string; project?: ProjectSlug }[];
+] satisfies {
+  year: string;
+  title: string;
+  thread: Thread;
+  story: string;
+  project?: ProjectSlug;
+}[];

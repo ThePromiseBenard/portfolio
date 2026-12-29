@@ -1,25 +1,14 @@
-.orbit,
 .object {
   display: none;
 }
 
 @media screen and (min-width: 945px) {
-  .orbit,
   .object {
     display: block;
     position: absolute;
     top: 50%;
     right: 3%;
-    transform: translateY(-46%);
     user-select: none;
-  }
-  .orbit {
-    width: min(26%, 252px);
-    color: var(--accent);
-    opacity: 0.62;
-    pointer-events: none;
-  }
-  .object {
     width: min(30%, 300px);
     aspect-ratio: 1;
     container-type: inline-size;

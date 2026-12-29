@@ -1,24 +1,12 @@
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { letterLines, orbitDrawing, signal, type Section } from "./engraving";
+import { letterLines, signal, type Section } from "./engraving";
 import art from "./opening-art.module.css";
 import styles from "./sections.module.css";
 
-function OpeningArt({ section }: { section: Section }) {
-  if (section === "about") {
-    return (
-      <svg
-        className={art.orbit}
-        aria-hidden="true"
-        viewBox="-105 -105 210 210"
-        stroke="currentColor"
-        fill="none"
-        strokeWidth="0.56"
-      >
-        {orbitDrawing()}
-      </svg>
-    );
-  }
+type Illustrated = Exclude<Section, "about">;
+
+function OpeningArt({ section }: { section: Illustrated }) {
   return (
     <div aria-hidden="true" className={`${art.object} ${art[section]}`}>
       {section === "work" ? (
@@ -53,13 +41,13 @@ export function Opening({
   title,
   children,
 }: {
-  section: Section;
+  section: Illustrated;
   label: string;
   title: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <header className={styles.opening} data-section={section}>
+    <header className={styles.opening}>
       <p className={styles.label}>{label}</p>
       <h1>{title}</h1>
       <p className={styles.intro}>{children}</p>

@@ -23,9 +23,9 @@ The name uses two lines, with Promise Benard above the italic Augustine. Keep th
 
 For the home link and share cards, center the [portrait close-up](../src/components/portfolio/art/face.png) above the hand-lettered [ThePromisebenard signature](../src/components/portfolio/signature.tsx). The browser icon uses the same close-up at 16, 32, 48, 64 and 96 pixels.
 
-At widths of 945px or more, About keeps its abstract orbit. Work and Writing reserve 38% of the opening for a tinted print up to 300px wide. The computer displays the portrait waveform. The typewriter writes a welcome note signed ThePromisebenard. Each animation plays once in under five seconds and replays on hover. Reduced motion and shared links show the finished artwork. Smaller screens keep the opening text-only.
+At widths of 945px or more, Work and Writing reserve 38% of the opening for a tinted print up to 300px wide. The computer displays the portrait waveform. The typewriter writes a welcome note signed ThePromisebenard. Each animation plays once in under five seconds and replays on hover. Reduced motion and shared links show the finished artwork. Smaller screens keep the opening text-only.
 
-The timeline uses year links, so each milestone has a shareable address. The first three case studies appear on Home and About.
+About tells the career as two threads, teaching and building. They share a line through the physics years, part after 2017 and meet again at the end. Each story sits beside the thread that owns it. The lines draw themselves down to 72% of the screen height as the page scrolls. Reduced motion and browsers without scroll-driven animation show them complete. At 790px and below both threads move to the left margin. Every story has a shareable address, such as `/about#year-2024`. The first three case studies appear on Home.
 
 The archive uses the full page width, with category and date beside each title and summary. At 680px and below the metadata sits above the title. The reader limits text to 684px and uses Newsreader at 18–21px. Long code lines and equations scroll within the reading column. Articles with three or more headings use the left margin for a sticky contents list when the reader has at least 1000px of space. At smaller widths the list folds into the article. The current section uses an underline and the active accent. Short articles keep the full reading column without a contents list.
 
@@ -37,7 +37,7 @@ An essay ends with its topics in a labelled row, then up to two columns of essay
 - Show Nigeria and WAT without scripting. With scripting, show Lagos time to the minute in 24-hour format, independent of visitor location.
 - Keep press feedback at 160ms and respect reduced motion.
 - Keep visible focus rings, active text and an underline. Do not rely on colour alone.
-- Check that Escape closes either menu and restores focus. Follow a year link and check that focus reaches the story. Test the contact link after navigating between pages.
+- Check that Escape closes either menu and restores focus. Open a year address on About and check that Tab continues from that story. Test the contact link after navigating between pages.
 - Check the CV on both A4 and US Letter. Keep the email and all seven roles visible and omit the site controls.
 - Maintain the prototype’s quiet layout. Leave out the comparison picker, alternate designs, Lab and decorative arrows.
 

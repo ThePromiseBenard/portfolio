@@ -131,19 +131,21 @@ test.describe("case studies without scripting", () => {
   });
 });
 
-test("years preview milestones and jump to keyboard-focusable stories", async ({ page }) => {
+test("About tells nine stories, each with its own address", async ({ page }) => {
   await page.goto("/about");
-  const scale = page.getByRole("navigation", { name: "Jump to a year" });
-  await expect(scale.getByRole("link")).toHaveCount(9);
-  const year = scale.getByRole("link", { name: /^2024/ });
-  await year.focus();
-  await expect(page.locator("main p em")).toHaveText("Working across borders.");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/about#year-2024");
+  const stories = page.getByRole("region", { name: "Career story" }).getByRole("article");
+  await expect(stories).toHaveCount(9);
+  await expect(stories.filter({ hasText: "Teaching" }).getByRole("heading")).toHaveText([
+    "Six beginners in Uyo.",
+    "Back to teaching.",
+  ]);
+  await page.goto("/about#year-2024");
   const story = page.locator("#year-2024");
-  await expect(story).toBeFocused();
   await expect(story).toBeInViewport();
-  await expect(year).toHaveAttribute("aria-current", "location");
+  await expect(story.getByRole("heading")).toHaveText("Working across borders.");
+  // Tabbing carries on from the linked story.
+  await page.keyboard.press("Tab");
+  await expect(story.getByRole("link")).toBeFocused();
   await story.getByRole("link").click();
   await expect(page).toHaveURL("/work/zynta");
   await page.getByRole("link", { name: "See my CV" }).click();

@@ -34,9 +34,6 @@
   .opening {
     padding-right: 38%;
   }
-  .opening[data-section="about"] {
-    padding-right: 30%;
-  }
 }
 .link,
 .email {
