@@ -1,13 +1,22 @@
 "use client";
 
-import { createContext, lazy, Suspense, useContext, useEffect, useState } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  lazy,
+  Suspense,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useClient, useDocumentStore } from "sanity";
 import type { UserViewComponent } from "sanity/structure";
 import { Bar, Lines, LoadingStatus } from "../components/skeleton";
 import { RELATED_QUERY } from "./queries";
-import type { Article, RELATED_QUERY_RESULT } from "./sanity.types";
+import type { Article, RELATED_QUERY_RESULT, Story } from "./sanity.types";
 
 const PreviewPane = lazy(() => import("./preview-pane"));
+const StoryPane = lazy(() => import("./story-pane"));
 const SharingPane = lazy(() => import("./sharing-pane"));
 export const SiteHost = createContext("");
 
@@ -37,6 +46,18 @@ function PreviewSkeleton({ version, title }: { version?: string; title?: string 
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function StorySkeleton({ version }: { version?: string }) {
+  return (
+    <div data-pane-loading="preview" aria-busy="true">
+      <LoadingStatus>Opening preview…</LoadingStatus>
+      <div>
+        <span>{version ? `${version} preview` : <Bar width="92px" />}</span>
+      </div>
+      <div data-portrait="dark" />
     </div>
   );
 }
@@ -84,6 +105,28 @@ export const SharingPreview: UserViewComponent = ({ document, documentId, schema
   );
 };
 
+// Sanity 7.1 fills in `historical` for every document, so compare revisions instead.
+function displayedVersion({
+  displayed,
+  draft,
+  published,
+}: ComponentProps<UserViewComponent>["document"]) {
+  if (!displayed._rev || displayed._rev === draft?._rev) return "Draft";
+  return displayed._rev === published?._rev ? "Published" : "History";
+}
+
+export const StoryPreview: UserViewComponent = ({ document, documentId, schemaType }) => {
+  const ready = useDocumentReady(documentId, schemaType.name);
+  const version = displayedVersion(document);
+  const loading = <StorySkeleton version={ready ? version : undefined} />;
+  if (!ready) return loading;
+  return (
+    <Suspense fallback={loading}>
+      <StoryPane story={document.displayed as Partial<Story>} version={version} />
+    </Suspense>
+  );
+};
+
 // Sanity authorizes the open document. Draft text never travels to a site route.
 export const ArticlePreview: UserViewComponent = ({ document, documentId, schemaType }) => {
   const ready = useDocumentReady(documentId, schemaType.name);
@@ -116,11 +159,7 @@ export const ArticlePreview: UserViewComponent = ({ document, documentId, schema
   }, [client, key]);
 
   const related = refs.flatMap((id) => targets.filter((item) => item._id === id));
-  const version = document.historical
-    ? "History"
-    : document.draft || !document.published
-      ? "Draft"
-      : "Published";
+  const version = displayedVersion(document);
   const loading = (
     <PreviewSkeleton version={ready ? version : undefined} title={article.title} />
   );

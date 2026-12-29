@@ -49,6 +49,21 @@ export type ArticleImage = {
   caption?: string;
 };
 
+export type Story = {
+  _id: string;
+  _type: "story";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  year: number;
+  month?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+  thread: "physics" | "teaching" | "building";
+  title: string;
+  text: string;
+  image?: ArticleImage;
+  caseStudy?: "vascon" | "livwell" | "zynta" | "platform";
+};
+
 export type ArticleReference = {
   _ref: string;
   _type: "reference";
@@ -254,6 +269,7 @@ export type AllSanitySchemaTypes =
   | Equation
   | SanityImageAssetReference
   | ArticleImage
+  | Story
   | ArticleReference
   | Article
   | Slug
@@ -422,6 +438,19 @@ export type RELATED_QUERY_RESULT = Array<{
   summary: string;
 }>;
 
+// Source: src/sanity/queries.ts
+// Variable: STORIES_QUERY
+// Query: *[  _type == "story" && defined(year) && defined(thread) && defined(title) && defined(text)] | order(year asc, coalesce(month, 0) asc, _createdAt asc){  _id, year, thread, title, text, image, caseStudy}
+export type STORIES_QUERY_RESULT = Array<{
+  _id: string;
+  year: number;
+  thread: "building" | "physics" | "teaching";
+  title: string;
+  text: string;
+  image: ArticleImage | null;
+  caseStudy: "livwell" | "platform" | "vascon" | "zynta" | null;
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -431,6 +460,7 @@ declare global {
     'defined(*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]._id)': EXISTS_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]{\n  _id, title, category, summary, publishedAt, _updatedAt, body, cover, tags,\n  "related": (relatedArticles[]->)[_type == "article" && defined(slug.current) && defined(publishedAt)]{_id, title, "slug": slug.current, category, publishedAt,\n  "cover": cover{asset, crop},\n  "headings": count(body[_type == "block" && style in ["h2", "h3"]]), summary},\n  "suggestions": *[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current != $slug]\n    | order((category == ^.category) desc, publishedAt desc, _id asc)[0...2]{_id, title, "slug": slug.current, category, publishedAt,\n  "cover": cover{asset, crop},\n  "headings": count(body[_type == "block" && style in ["h2", "h3"]]), summary},\n  "seoTitle": coalesce(seo.title, title),\n  "description": coalesce(seo.description, summary),\n  "sharingImage": coalesce(seo.image, cover)\n}': ARTICLE_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)][_id in $ids]{_id, title, "slug": slug.current, category, publishedAt,\n  "cover": cover{asset, crop},\n  "headings": count(body[_type == "block" && style in ["h2", "h3"]]), summary}': RELATED_QUERY_RESULT;
+    '*[\n  _type == "story" && defined(year) && defined(thread) && defined(title) && defined(text)\n] | order(year asc, coalesce(month, 0) asc, _createdAt asc){\n  _id, year, thread, title, text, image, caseStudy\n}': STORIES_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -3,9 +3,9 @@ import "server-only";
 import { cacheLife, cacheTag, io } from "next/cache";
 import { cache } from "react";
 import { queryPublished } from "./public-client";
-import { ARCHIVE_QUERY, ARTICLE_QUERY, RECENT_QUERY } from "./queries";
+import { ARCHIVE_QUERY, ARTICLE_QUERY, RECENT_QUERY, STORIES_QUERY } from "./queries";
 import { validSlug } from "./slug";
-import { webhookSecret, writingTag } from "./writing-cache";
+import { storiesTag, webhookSecret, writingTag } from "./writing-cache";
 
 type Query = typeof ARCHIVE_QUERY | typeof ARTICLE_QUERY | typeof RECENT_QUERY;
 
@@ -27,6 +27,15 @@ const fetchPublished = webhookSecret ? cachedRead : read;
 
 export async function getArchive() {
   return (await fetchPublished(ARCHIVE_QUERY)) ?? [];
+}
+
+// About is prerendered with its stories, so nothing arrives late. It refreshes in the
+// background, and the webhook replaces it straight after a publish.
+export async function getStories() {
+  "use cache";
+  cacheTag(storiesTag);
+  cacheLife({ stale: 300, revalidate: 60, expire: 86400 });
+  return (await queryPublished(STORIES_QUERY)) ?? [];
 }
 
 export async function getRecentArticles() {

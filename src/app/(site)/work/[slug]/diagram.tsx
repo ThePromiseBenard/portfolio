@@ -1,4 +1,4 @@
-import type { ProjectSlug } from "@/content/career";
+import type { ProjectSlug } from "@/content/projects";
 import styles from "./diagram.module.css";
 
 function SharedField() {

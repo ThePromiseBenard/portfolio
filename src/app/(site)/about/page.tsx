@@ -1,20 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
+import styles from "@/components/about/about.module.css";
+import { Stories, type Story } from "@/components/about/story";
+import { Strands } from "@/components/about/strands";
 import shared from "@/components/portfolio/sections.module.css";
 import { StructuredData } from "@/components/portfolio/structured-data";
 import engineer from "@/components/portrait/engineer.webp";
 import { milestones } from "@/content/career";
 import { profile } from "@/content/profile";
 import { pageMetadata, person } from "@/lib/metadata";
+import { reportFailure } from "@/lib/monitoring";
 import { siteUrl } from "@/lib/site";
-import { Strands } from "./strands";
-import styles from "./about.module.css";
+import { getStories } from "@/sanity/published";
 
 export const metadata = pageMetadata("/about");
 
-const threadNames = { physics: "Physics", teaching: "Teaching", building: "Building" };
+const backup: Story[] = milestones.map(({ year, title, thread, story, project }) => ({
+  year: Number(year),
+  thread,
+  title,
+  text: story,
+  caseStudy: project,
+}));
 
-export default function About() {
+async function stories() {
+  const published = await getStories().catch((error) => {
+    reportFailure("/about", "sanity", error);
+    return [];
+  });
+  return published.length ? published : backup;
+}
+
+export default async function About() {
   return (
     <>
       <StructuredData
@@ -38,35 +55,9 @@ export default function About() {
         </div>
       </header>
       <section className={styles.map} aria-label="Career story">
-        {milestones.map(({ year, title, thread, story, project }, index) => (
-          <article
-            key={year}
-            id={`year-${year}`}
-            tabIndex={-1}
-            className={styles.row}
-            data-thread={thread}
-          >
-            <Strands
-              thread={thread}
-              parts={thread === "physics" && milestones[index + 1]?.thread !== "physics"}
-            />
-            <div className={styles.story}>
-              <p className={styles.meta}>
-                <time dateTime={year}>{year}</time>
-                <span>{threadNames[thread]}</span>
-              </p>
-              <h2>{title}</h2>
-              <p>{story}</p>
-              {project && (
-                <Link href={`/work/${project}`} className={shared.link}>
-                  Read case study
-                </Link>
-              )}
-            </div>
-          </article>
-        ))}
+        <Stories stories={await stories()} />
         <div className={styles.end}>
-          <Strands thread="building" joins />
+          <Strands joinedBelow />
           <p>I still do both.</p>
           <Link href="/work" className={shared.link}>
             See the work

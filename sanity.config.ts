@@ -3,15 +3,32 @@
 import { codeInput } from "@sanity/code-input";
 import { BookIcon } from "@sanity/icons/Book";
 import { ComposeIcon } from "@sanity/icons/Compose";
+import { StarIcon } from "@sanity/icons/Star";
 import { defineConfig } from "sanity";
-import { structureTool } from "sanity/structure";
+import { structureTool, type DefaultDocumentNodeResolver } from "sanity/structure";
 import { profile } from "./src/content/profile";
 import { WritingDesk } from "./src/sanity/desk";
-import { ArticlePreview, SharingPreview } from "./src/sanity/preview-view";
+import { ArticlePreview, SharingPreview, StoryPreview } from "./src/sanity/preview-view";
 import { schemaTypes } from "./src/sanity/schema";
 import { dataset, projectId } from "./src/sanity/project";
 import { StudioIcon } from "./src/sanity/studio-icon";
 import { studioTheme } from "./src/sanity/theme";
+
+// Both tools can open any document, for example from Studio's search.
+const defaultDocumentNode: DefaultDocumentNodeResolver = (S, { schemaType }) => {
+  if (schemaType === "story")
+    return S.document().views([
+      S.view.form().title("Write"),
+      S.view.component(StoryPreview).id("preview").title("Preview"),
+    ]);
+  if (schemaType === "article")
+    return S.document().views([
+      S.view.form().title("Write"),
+      S.view.component(ArticlePreview).id("preview").title("Preview"),
+      S.view.component(SharingPreview).id("sharing").title("Sharing"),
+    ]);
+  return S.document();
+};
 
 export default defineConfig({
   projectId,
@@ -32,19 +49,25 @@ export default defineConfig({
   plugins: [
     structureTool({
       title: "Editor",
-      defaultDocumentNode: (S, { schemaType }) =>
-        schemaType === "article"
-          ? S.document().views([
-              S.view.form().title("Write"),
-              S.view.component(ArticlePreview).id("preview").title("Preview"),
-              S.view.component(SharingPreview).id("sharing").title("Sharing"),
-            ])
-          : S.document(),
+      defaultDocumentNode,
       icon: ComposeIcon,
       structure: (S) =>
         S.documentTypeList("article")
           .title("Articles")
           .defaultOrdering([{ field: "_updatedAt", direction: "desc" }]),
+    }),
+    structureTool({
+      name: "about",
+      title: "About stories",
+      icon: StarIcon,
+      defaultDocumentNode,
+      structure: (S) =>
+        S.documentTypeList("story")
+          .title("About stories")
+          .defaultOrdering([
+            { field: "year", direction: "asc" },
+            { field: "month", direction: "asc" },
+          ]),
     }),
     codeInput(),
   ],

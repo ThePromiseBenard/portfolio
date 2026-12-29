@@ -5,9 +5,13 @@ import {
 } from "@sanity/webhook";
 import { revalidateTag } from "next/cache";
 import { dataset, projectId } from "@/sanity/project";
-import { webhookSecret, writingTag } from "@/sanity/writing-cache";
+import { storiesTag, webhookSecret, writingTag } from "@/sanity/writing-cache";
 
 const tolerance = 5 * 60 * 1000;
+const tags = new Map<unknown, string>([
+  ["article", writingTag],
+  ["story", storiesTag],
+]);
 
 export async function POST(request: Request) {
   if (!projectId || !dataset || !webhookSecret) return new Response(null, { status: 503 });
@@ -32,8 +36,9 @@ export async function POST(request: Request) {
   if (event?.projectId !== projectId || event.dataset !== dataset) {
     return new Response(null, { status: 400 });
   }
+  const tag = tags.get(event._type);
   if (
-    event._type !== "article" ||
+    !tag ||
     typeof event._id !== "string" ||
     !event._id ||
     event._id.startsWith("drafts.") ||
@@ -42,6 +47,6 @@ export async function POST(request: Request) {
     return new Response(null, { status: 204 });
   }
 
-  revalidateTag(writingTag, { expire: 0 });
+  revalidateTag(tag, { expire: 0 });
   return Response.json({ revalidated: true });
 }

@@ -1,6 +1,5 @@
-import { projects } from "./projects";
-
-export type ProjectSlug = (typeof projects)[number]["slug"];
+import { projects, type ProjectSlug } from "./projects";
+import type { Thread } from "./threads";
 
 type Role = {
   dates: string;
@@ -189,9 +188,8 @@ export const tools =
 export const community =
   "Tech educator on YouTube, Anambra Tech Community volunteer and speaker at GDG Enugu in 2022.";
 
-// The About page draws one line for each. They share a line through the physics years.
-export type Thread = "physics" | "teaching" | "building";
-
+// Studio owns the About stories. These stand in until some are published, or if Sanity
+// is unreachable before the page has ever loaded them.
 export const milestones = [
   {
     year: education.start,

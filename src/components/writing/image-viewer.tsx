@@ -7,7 +7,18 @@ import type { ArticleImage } from "@/sanity/sanity.types";
 import { aspectRatio } from "./aspect-ratio";
 import styles from "./reader.module.css";
 
-export function ImageViewer({ image, cover }: { image: ArticleImage; cover: boolean }) {
+const essaySizes =
+  "(max-width: 370px) calc(100vw - 40px), (max-width: 732px) calc(100vw - 48px), 684px";
+
+export function ImageViewer({
+  image,
+  cover,
+  sizes = essaySizes,
+}: {
+  image: ArticleImage;
+  cover: boolean;
+  sizes?: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"closed" | "fit" | "zoom">("closed");
@@ -25,8 +36,6 @@ export function ImageViewer({ image, cover }: { image: ArticleImage; cover: bool
   }, [zoomed]);
   const props = { src: image, projectId, dataset };
   const ratio = { "--ratio": aspectRatio(image) } as CSSProperties;
-  const sizes =
-    "(max-width: 370px) calc(100vw - 40px), (max-width: 732px) calc(100vw - 48px), 684px";
 
   if (status !== "ready") {
     const retrying = status === "retrying";

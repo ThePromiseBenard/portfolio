@@ -5,3 +5,5 @@ export const projects = [
   { slug: "zynta", name: "Zynta" },
   { slug: "platform", name: "Platform Technologies" },
 ] as const;
+
+export type ProjectSlug = (typeof projects)[number]["slug"];

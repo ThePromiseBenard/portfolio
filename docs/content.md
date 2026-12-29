@@ -4,9 +4,20 @@
 
 The [profile module](../src/content/profile.ts) owns the name, public contact addresses, professional title, alias, Writing label and homepage biography. Use Promise Benard Augustine for the homepage, About, CV, feed and metadata. Use ThePromisebenard for the signature below the logo portrait, the Writing archive, article bylines and footer link. Keep previous job titles as recorded. The homepage renders the introduction without an API call. Keep presentation choices such as cropping, colours and wave geometry in the components.
 
-[Career](../src/content/career.ts) supplies the About stories, Work pages and printable CV. Give each story a `thread` of `physics`, `teaching` or `building` to choose its side. Edit the role, dates, contribution and case study together. Keep the company name and stable URL slug in the [project list](../src/content/projects.ts). List order controls Work, the first three projects featured on Home, and the **Next case study** link. The last project links back to the first.
+[Career](../src/content/career.ts) supplies the Work pages and printable CV. A job added to About in Studio does not appear in either, so add it here too. Edit the role, dates, contribution and case study together. Keep the company name and stable URL slug in the [project list](../src/content/projects.ts). List order controls Work, the first three projects featured on Home, and the **Next case study** link. The last project links back to the first.
 
 Each case study has a two-part headline, a summary, tools and sections of prose. The second phrase is italic on the project page. The full title appears in project lists and on share cards. Match each slug to a [diagram](<../src/app/(site)/work/[slug]/diagram.tsx>) with a text alternative and visible caption. Explain where the example departs from shipped work. Vascon’s 10% delivery time reduction is a confirmed outcome. Zynta’s 250 ms API response time is a target.
+
+## About stories
+
+Open **About stories** in [Studio](http://localhost:3333/studio/about). Each published story is a row on About. Unpublish one to hide it and keep its draft, or delete it to remove it. **Preview** shows the row in the page's own design.
+
+- **Year** orders the stories, oldest first. Add a **Month** when two share a year. The first keeps the address `/about#year-2022` and the second gets `/about#year-2022-2`.
+- **Thread** chooses the side. Teaching sits on the left and building on the right. Physics is the shared line, wherever two physics stories meet.
+- **Image** is optional and needs alternative text. It takes the empty side of the threads, or sits under the story on a phone. Nothing is cropped beyond the crop you set in Studio. The page shows a tinted print and the enlarged view shows the original colours.
+- **Case study** adds a link to a project.
+
+About is prerendered, so its stories never arrive late. It refreshes on the first visit after a minute, and the visit after that shows the change. With the [webhook](#signed-webhook-setup) a publish shows up on the next visit. The nine `milestones` in [Career](../src/content/career.ts) appear while the dataset has no published stories, or if Sanity is unreachable when the page is built.
 
 ## Writing in Studio
 
@@ -92,7 +103,7 @@ For a hosted site with a public HTTPS origin, configure one [Sanity webhook](htt
 
 1. Select the project and dataset used by that deployment. Use a new random signing secret for that environment. Store it in the webhook's **Secret** field and the host's server-only `SANITY_REVALIDATE_SECRET` variable. Keep it out of browser settings, URLs, logs and Git.
 2. Send **POST** requests to `/api/sanity/revalidate` on the deployed origin. Enable create, update and delete. Disable draft and version events.
-3. Use the filter `coalesce(after()._type, before()._type) == "article"`. Use the following projection so deletion and unpublishing still identify the original article.
+3. Use the filter `coalesce(after()._type, before()._type) in ["article", "story"]`. Use the following projection so deletion and unpublishing still identify the original article.
 
 ```groq
 {
@@ -103,7 +114,7 @@ For a hosted site with a public HTTPS origin, configure one [Sanity webhook](htt
 }
 ```
 
-The handler verifies the signature, a five-minute timestamp window, project and dataset. A published article change expires the shared writing tag, including related links, RSS, the sitemap and generated essay cards. The next request fetches fresh data. Reload open pages to see changes. If an event is missed, cached entries refresh on access after 60 seconds and expire after 120 seconds.
+The handler verifies the signature, a five-minute timestamp window, project and dataset. A published article change expires the shared writing tag, including related links, RSS, the sitemap and generated essay cards. A published story expires only About. The next request fetches fresh data. Reload open pages to see changes. If an event is missed, cached entries refresh on access after 60 seconds and expire after 120 seconds.
 
 Run `pnpm test:e2e --project=publishing --no-deps` after a build to simulate publication, revision and unpublishing with local fixtures and a temporary test key. This does not contact the webhook service or write to Sanity.
 

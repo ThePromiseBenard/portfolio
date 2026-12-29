@@ -5,7 +5,7 @@
   align-items: end;
   padding-block: 44px var(--section-gap);
 }
-.label {
+.opening .label {
   color: var(--accent);
 }
 .opening h1 {
@@ -52,6 +52,16 @@
 }
 .map {
   padding-bottom: var(--section-gap);
+}
+/* The rows follow their container, so Studio's preview pane matches a phone. */
+.map,
+.preview {
+  container-type: inline-size;
+}
+.preview {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-block: 40px;
 }
 .row {
   display: grid;
@@ -157,6 +167,48 @@
   font-size: 18px;
   line-height: 1.58;
   text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+/* An image takes the empty side, level with its story and close to the threads. */
+.picture {
+  grid-area: 1 / 1;
+  justify-self: end;
+  width: min(100%, calc(var(--ratio, 1.5) * 400px));
+  padding: 26px 30px 26px 0;
+}
+.row[data-thread="teaching"] .picture {
+  grid-column: 3;
+  justify-self: start;
+  padding: 26px 0 26px 30px;
+}
+/* A quiet print beside the threads. The viewer shows the original colours. */
+.picture > button {
+  position: relative;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 0;
+  transition: transform var(--press) var(--ease-out);
+}
+.picture > button:active {
+  transform: scale(0.985);
+}
+.picture > button img {
+  border-radius: 0;
+  filter: grayscale(1) contrast(1.08);
+}
+.picture > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  mix-blend-mode: color;
+  opacity: 0.18;
+}
+.picture figcaption {
+  margin-top: 10px;
+  color: var(--faint);
+  font: 450 14px/1.45 var(--sans);
+  text-wrap: pretty;
 }
 .end {
   display: flex;
@@ -215,6 +267,8 @@
     font-size: 18px;
     line-height: 1.5;
   }
+}
+@container (max-width: 742px) {
   .row {
     grid-template-columns: 64px minmax(0, 1fr);
     min-height: 0;
@@ -226,6 +280,19 @@
   .row[data-thread="teaching"] .story {
     grid-column: 2;
     padding: 28px 0 28px 22px;
+  }
+  .picture,
+  .row[data-thread="teaching"] .picture {
+    grid-area: 2 / 2;
+    justify-self: start;
+    width: min(100%, calc(var(--ratio, 1.5) * 380px + 22px));
+    padding: 0 0 30px 22px;
+  }
+  .row:has(.picture) .strands {
+    grid-row: 1 / 3;
+  }
+  .row:has(.picture) .story {
+    padding-bottom: 18px;
   }
   .story h2 {
     font-size: 23px;
@@ -244,6 +311,9 @@
   .end .strands svg {
     left: 0;
     width: 64px;
+  }
+  .end .drawn svg {
+    left: 4px;
   }
   .end .strands {
     height: 70px;

@@ -111,3 +111,104 @@ test("only fresh, signed publication events refresh every public surface", async
     rmSync(fixture, { force: true });
   }
 });
+
+test("About follows published stories, and keeps its own until there are some", async ({
+  page,
+  request,
+}) => {
+  test.skip(!projectId || !dataset, "Publishing needs the public Sanity settings");
+  const story = (id: string, year: number, fields = {}) => ({
+    _id: id,
+    _type: "story",
+    _createdAt: "2026-01-01T00:00:00Z",
+    year,
+    thread: "building",
+    title: `Story ${id}`,
+    text: "A few words about it.",
+    ...fields,
+  });
+  const image = (width: number, height: number, alt: string) => ({
+    _type: "articleImage",
+    alt,
+    asset: { _type: "reference", _ref: `image-${"b".repeat(40)}-${width}x${height}-png` },
+  });
+  async function publish(stories: object[], _id = "one") {
+    writeFileSync(fixture, JSON.stringify({ stories }));
+    const data = JSON.stringify({ projectId, dataset, _id, _type: "story" });
+    const signature = await encodeSignatureHeader(
+      data,
+      Date.now(),
+      process.env.PW_SANITY_SIGNING_KEY!,
+    );
+    return (
+      await request.post(endpoint, { data, headers: { [SIGNATURE_HEADER_NAME]: signature } })
+    ).status();
+  }
+  await page.route("https://cdn.sanity.io/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="tomato"/></svg>',
+    }),
+  );
+  const rows = page.getByRole("region", { name: "Career story" }).getByRole("article");
+
+  try {
+    expect(
+      await publish([
+        story("later", 2022, {
+          month: 9,
+          thread: "teaching",
+          image: image(900, 600, "A room"),
+        }),
+        story("earlier", 2022, { month: 2, caseStudy: "platform" }),
+        story("first", 2012, { thread: "physics" }),
+        story("tall", 2024, {
+          image: { ...image(600, 1300, "A phone"), caption: "The app." },
+        }),
+        story("drafts.secret", 2025, { title: "Not yet" }),
+        story("unfinished", 2026, { text: undefined }),
+      ]),
+    ).toBe(200);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/about");
+      await expect(rows.getByRole("heading")).toHaveText([
+        "Story first",
+        "Story earlier",
+        "Story later",
+        "Story tall",
+      ]);
+      // Stories that share a year still have their own addresses.
+      await expect(page.locator("#year-2022")).toContainText("Story earlier");
+      await expect(page.locator("#year-2022-2")).toContainText("Story later");
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      ).toBe(true);
+
+      // The space is there before the image, and tall ones stay beside their story.
+      for (const name of ["A room", "A phone"]) {
+        const open = page.getByRole("button", { name: `Enlarge image · ${name}` });
+        await open.scrollIntoViewIfNeeded();
+        const box = (await open.boundingBox())!;
+        const text = (await rows.filter({ has: open }).getByRole("heading").boundingBox())!;
+        expect(box.height).toBeLessThan(420);
+        if (width === 390) expect(box.y).toBeGreaterThan(text.y);
+        else expect(box.x > text.x).toBe(name === "A room");
+      }
+      await page.getByRole("button", { name: "Enlarge image · A phone" }).press("Enter");
+      await expect(page.getByRole("dialog")).toContainText("The app.");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    }
+
+    // Drafts never refresh the page. Unpublishing everything brings the backup back.
+    expect(await publish([story("only", 2020)], "drafts.one")).toBe(204);
+    await page.goto("/about");
+    await expect(rows).toHaveCount(4);
+    expect(await publish([])).toBe(200);
+    await page.goto("/about");
+    await expect(rows).toHaveCount(9);
+  } finally {
+    rmSync(fixture, { force: true });
+  }
+});

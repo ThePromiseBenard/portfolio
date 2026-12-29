@@ -172,15 +172,19 @@ globalThis.fetch = async function (input, init) {
     throw new Error("The public reader must request published content");
   const versions = [...documents];
   const fixture = "test-results/publication.json";
-  const { title, draftTitle, offline } = existsSync(fixture)
-    ? JSON.parse(readFileSync(fixture, "utf8"))
-    : {};
+  const {
+    title,
+    draftTitle,
+    offline,
+    stories = [],
+  } = existsSync(fixture) ? JSON.parse(readFileSync(fixture, "utf8")) : {};
   if (cdn && (!offline || url.searchParams.get("cacheMode") !== "noStale"))
     throw new Error("Use the CDN only for network failures and refuse stale data");
   if (offline && !cdn) {
     const cause = Object.assign(new Error("DNS lookup failed"), { code: "ENOTFOUND" });
     throw new TypeError("fetch failed", { cause });
   }
+  versions.push(...stories);
   if (title || draftTitle) {
     const article = essay(
       "publication",

@@ -25,3 +25,9 @@ export const ARTICLE_QUERY = defineQuery(`${bySlug}{
 
 // The preview already has the edited document. Only resolve public link targets.
 export const RELATED_QUERY = defineQuery(`${articles}[_id in $ids]${listing}`);
+
+export const STORIES_QUERY = defineQuery(`*[
+  _type == "story" && defined(year) && defined(thread) && defined(title) && defined(text)
+] | order(year asc, coalesce(month, 0) asc, _createdAt asc){
+  _id, year, thread, title, text, image, caseStudy
+}`);

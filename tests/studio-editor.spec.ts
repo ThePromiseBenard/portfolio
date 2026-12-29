@@ -18,6 +18,19 @@ const draft = {
     children: [{ _type: "span", _key: "t", marks: [], text: `Paragraph ${index}.` }],
   })),
 };
+const story = {
+  _id: "drafts.story",
+  _type: "story",
+  _rev: "one",
+  _createdAt: "2026-01-02T08:00:00Z",
+  _updatedAt: "2026-01-02T08:00:00Z",
+  year: 2022,
+  thread: "teaching",
+  title: "Back to teaching.",
+  text: "I started teaching on YouTube.",
+  caseStudy: "platform",
+};
+const documents = [draft, story];
 const user = {
   id: "example",
   name: "Example Author",
@@ -64,9 +77,9 @@ async function openStudio(page: Page, path: string) {
     if (pathname.includes("/data/doc/")) {
       const ids = decodeURIComponent(pathname.split("/").at(-1) ?? "").split(",");
       return send({
-        documents: ids.includes(draft._id) ? [draft] : [],
+        documents: documents.filter(({ _id }) => ids.includes(_id)),
         omitted: ids
-          .filter((id) => id !== draft._id)
+          .filter((id) => !documents.some(({ _id }) => _id === id))
           .map((id) => ({ id, reason: "existence" })),
       });
     }
@@ -117,4 +130,20 @@ test("the desk leads with unfinished writing and fits the screen", async ({ page
     .locator("[data-desk]")
     .evaluate((desk) => desk.scrollWidth - desk.clientWidth);
   expect(overflow).toBe(0);
+});
+
+test("a story shows its fields, and its preview matches the About page", async ({ page }) => {
+  await openStudio(page, "/studio/about/story");
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(story.title);
+  await expect(page.getByRole("radio", { name: "Teaching" })).toBeChecked();
+  await expect(page.getByRole("spinbutton", { name: "Year" })).toHaveValue("2022");
+
+  await page.goto("/studio/about/story,view=preview");
+  const preview = page.getByRole("region", { name: "Story preview" });
+  await expect(preview.getByRole("heading", { name: story.title })).toBeVisible();
+  await expect(preview.getByText(story.text)).toBeVisible();
+  await expect(page.getByText("Draft preview", { exact: true })).toBeVisible();
+  // A case study must never replace the editor.
+  await expect(preview.getByRole("link")).toHaveAttribute("target", "_blank");
+  expect(await preview.evaluate((pane) => pane.scrollWidth <= pane.clientWidth)).toBe(true);
 });
