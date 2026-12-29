@@ -6,6 +6,14 @@ export function nonBlank(value: string | undefined) {
   return value === undefined || !!value.trim() || "Enter text or clear this field.";
 }
 
+export function notInFuture(value: string | undefined) {
+  return (
+    !value ||
+    !(Date.parse(value) > Date.now()) ||
+    "This date is in the future. The article still appears as soon as you publish it."
+  );
+}
+
 export function validateSlug(value: { current?: string } | undefined) {
   const slug = value?.current;
   if (!slug) return true; // Sanity checks presence and uniqueness for slug fields.

@@ -43,6 +43,17 @@
     font-size: 16px;
   }
 }
+/* Hold the resting width so nearby controls stay still when the label changes. */
+.copyLabel {
+  display: inline-grid;
+  justify-items: start;
+  &::after {
+    content: attr(data-label) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+}
 .copy {
   transition: transform var(--press) var(--ease-out);
   &:active {
@@ -70,6 +81,10 @@
   margin-bottom: 38px;
 }
 .byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  margin-block: -12px;
   color: var(--accent);
   text-decoration: none;
 }
@@ -144,9 +159,14 @@
     margin: 0;
     & > div {
       position: sticky;
-      top: 36px;
-      max-height: calc(100dvh - 72px);
+      top: 12px;
+      max-height: calc(100dvh - 36px);
       overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      margin-top: -24px;
+      padding-block: 24px;
+      mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent);
     }
     & p {
       font-size: 11px;
@@ -232,9 +252,12 @@
 .body blockquote {
   margin-block: clamp(28px, 4.2cqi, 40px);
 }
+/* Fit tall images on one screen. The viewer shows them at full size. */
 .enlarge {
   display: block;
   width: 100%;
+  max-width: calc(var(--ratio, 100) * 80svh);
+  margin-inline: auto;
   cursor: zoom-in;
   border-radius: 10px;
 }
@@ -245,6 +268,17 @@
   height: auto;
   border: 0;
   border-radius: 10px;
+}
+.missing {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--faint);
+  font: 450 15px/1.5 var(--sans);
+  & strong {
+    color: var(--ink);
+    font-weight: 510;
+  }
 }
 .viewer {
   background: transparent;
@@ -353,8 +387,17 @@
   color: var(--faint);
   font: 400 13px/1.5 var(--mono);
 }
-.code figcaption > span {
+.filename {
+  display: flex;
   min-width: 0;
+  padding-block: 8px;
+  & > span:first-child:not(:last-child) {
+    flex-shrink: 9999;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 .code button {
   min-height: var(--control-height);
@@ -439,16 +482,25 @@
   font: 450 15px/1.6 var(--sans);
 }
 .end p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   margin-bottom: 12px;
   color: var(--faint);
 }
-.end p a {
-  display: inline-block;
-  margin-left: 12px;
-}
-.end span {
-  margin-left: 12px;
+.end p > span {
+  flex: 1;
   color: var(--ink);
+}
+.end p > span:has(a) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.end p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
 }
 .end section {
   margin: 36px 0 22px;

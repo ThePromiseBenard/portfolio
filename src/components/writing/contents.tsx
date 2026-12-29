@@ -35,6 +35,20 @@ export function Contents({ sections, preview }: { sections: Section[]; preview?:
     };
   }, [preview, sections]);
 
+  // A long list scrolls on its own. Keep the current section visible without moving the page.
+  useEffect(() => {
+    const list = nav.current?.firstElementChild;
+    const link = list?.querySelector("[aria-current]");
+    if (!list || !link || list.scrollHeight <= list.clientHeight) return;
+    const margin = 56;
+    const area = list.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    const above = item.top - area.top - margin;
+    const below = item.bottom - area.bottom + margin;
+    if (above < 0) list.scrollBy(0, above);
+    else if (below > 0) list.scrollBy(0, below);
+  }, [current]);
+
   return (
     <nav ref={nav} className={styles.contents} aria-label="On this page">
       <div>

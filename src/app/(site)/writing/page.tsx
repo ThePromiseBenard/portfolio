@@ -95,7 +95,9 @@ async function Archive({ searchParams }: Props) {
       {visible.map((item) => (
         <article key={item._id} className={shared.entry}>
           <div className={shared.side}>
-            <span className={shared.label}>{categoryName(item.category)}</span>
+            {categoryName(item.category) && (
+              <span className={shared.label}>{categoryName(item.category)}</span>
+            )}
             <PublicationDate value={item.publishedAt} />
           </div>
           <div>

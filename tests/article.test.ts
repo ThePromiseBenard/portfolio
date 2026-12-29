@@ -42,7 +42,7 @@ const image = {
 // Use the compiled Studio schema, with local stand-ins for Content Lake lookups.
 async function check(
   fields: Record<string, unknown> = {},
-  options: { duplicate?: boolean; published?: boolean } = {},
+  options: { duplicate?: boolean; published?: boolean; level?: "warning" } = {},
 ) {
   const client = createClient({
     projectId: "example",
@@ -66,7 +66,7 @@ async function check(
     validateReferenceTypes: false,
   });
   assert.ok(result.complete, JSON.stringify(result.markers));
-  return result.markers.filter((marker) => marker.level === "error");
+  return result.markers.filter((marker) => marker.level === (options.level ?? "error"));
 }
 
 test("an article needs no optional media, references or SEO overrides", async () => {
@@ -232,4 +232,12 @@ test("YouTube links are limited to single videos from supported hosts", () => {
   ]) {
     assert.equal(youtubeVideoId(url), null);
   }
+});
+
+test("long titles and future dates warn without blocking publication", async () => {
+  const fields = { title: "A wave ".repeat(12), publishedAt: "2999-01-01T10:00:00Z" };
+  assert.deepEqual(await check(fields), []);
+  const warnings = await check(fields, { level: "warning" });
+  assert.deepEqual(warnings.map(({ path }) => path[0]).sort(), ["publishedAt", "title"]);
+  assert.deepEqual(await check({}, { level: "warning" }), []);
 });

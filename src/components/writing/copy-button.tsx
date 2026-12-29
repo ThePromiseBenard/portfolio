@@ -36,6 +36,7 @@ export function CopyButton({ text, kind }: { text: string; kind: "code" | "link"
     }
   }
 
+  const label = kind === "link" ? "Copy link" : "Copy code";
   return (
     <>
       <button
@@ -45,7 +46,9 @@ export function CopyButton({ text, kind }: { text: string; kind: "code" | "link"
         onClick={copy}
         className={styles.copy}
       >
-        {feedback || (kind === "link" ? "Copy link" : "Copy code")}
+        <span className={styles.copyLabel} data-label={label}>
+          {feedback || label}
+        </span>
       </button>
       {feedback === "Select link" && (
         <input

@@ -16,6 +16,7 @@ import { categories, categoryName } from "./categories";
 import { maxSlugLength } from "./slug";
 import {
   nonBlank,
+  notInFuture,
   validateProjects,
   validatePublication,
   validateRelatedArticles,
@@ -49,7 +50,10 @@ export const article = defineType({
       group: "article",
       type: "string",
       placeholder: "Untitled article",
-      validation: (rule) => rule.required().custom(nonBlank),
+      validation: (rule) => [
+        rule.required().custom(nonBlank),
+        rule.max(80).warning("Titles over 80 characters fill several lines on a phone."),
+      ],
     }),
     body,
     defineField({
@@ -74,7 +78,7 @@ export const article = defineType({
       title: "First published",
       type: "datetime",
       description: "Set the original publication date. This does not schedule publication.",
-      validation: (rule) => rule.required(),
+      validation: (rule) => [rule.required(), rule.custom(notInFuture).warning()],
     }),
     defineField({
       name: "category",

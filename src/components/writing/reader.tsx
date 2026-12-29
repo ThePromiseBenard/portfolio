@@ -86,11 +86,13 @@ export function ArticleReader({ article, components, preview, shareUrl }: Props)
           {work.length > 0 && (
             <p>
               Related work
-              {work.map((project) => (
-                <Link {...linkProps} key={project.slug} href={`/work/${project.slug}`}>
-                  {project.name}
-                </Link>
-              ))}
+              <span>
+                {work.map((project) => (
+                  <Link {...linkProps} key={project.slug} href={`/work/${project.slug}`}>
+                    {project.name}
+                  </Link>
+                ))}
+              </span>
             </p>
           )}
           {!!furtherReading?.length && (

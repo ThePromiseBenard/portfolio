@@ -92,6 +92,36 @@ test("sharing uses the canonical link without any query or reading position", as
   await expect(page.locator("body")).toHaveAttribute("data-shared", url!);
 });
 
+test("copying a link keeps the neighbouring controls still", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-write"]);
+  await page.goto("/writing/echo");
+  const before = await page.getByRole("button", { name: "Copy link" }).boundingBox();
+  await page.getByRole("button", { name: "Copy link" }).click();
+  const copied = page.getByRole("button", { name: "Copied", exact: true });
+  await expect(copied).toBeVisible();
+  expect(await copied.boundingBox()).toEqual(before);
+});
+
+test("a failed image shows its description instead of an empty frame", async ({ page }) => {
+  await page.route("https://cdn.sanity.io/**", (route) => route.fulfill({ status: 404 }));
+  await page.goto("/writing/tuning-fork");
+  await page.locator("figure").last().scrollIntoViewIfNeeded();
+  await expect(page.getByText("This image didn’t load.")).toBeVisible();
+  await expect(page.getByText("A tuning fork", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Enlarge image/ })).toHaveCount(0);
+});
+
+test("a long contents list keeps the current section in view", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The contents list folds into the article on phones.");
+  await page.setViewportSize({ width: 1440, height: 260 });
+  await page.goto("/writing/tuning-fork");
+  const nav = page.getByRole("navigation", { name: "On this page" });
+  await page.locator("#section-further").evaluate((node) => node.scrollIntoView());
+  const current = nav.locator('[aria-current="location"]');
+  await expect(current).toHaveAttribute("href", "#section-further");
+  await expect(current).toBeInViewport({ ratio: 1 });
+});
+
 test("clipboard refusal leaves the URL and source available for manual copying", async ({
   page,
 }) => {

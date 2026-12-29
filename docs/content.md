@@ -38,7 +38,7 @@ Use the body editor for paragraphs, headings, subheadings, quotes, lists, links 
 
 ### Details
 
-Add a summary and a unique URL slug. Generate the slug from the title or use up to 96 lowercase letters, digits and single hyphens. Set **First published** to the original publication time. This field does not schedule publication. While a published version exists, Studio checks that edits keep its slug and date, even if the title changes.
+Add a summary and a unique URL slug. Generate the slug from the title or use up to 96 lowercase letters, digits and single hyphens. Set **First published** to the original publication time. This field does not schedule publication, so Studio warns about a future date. It also suggests keeping titles to 80 characters. Neither warning blocks publishing. While a published version exists, Studio checks that edits keep its slug and date, even if the title changes.
 
 Choose one category from Engineering, Interface design, Performance, Physics or Teaching. Tags and a cover image are optional. Tags must be distinct even when capitalisation differs.
 
@@ -70,7 +70,7 @@ Use Heading and Subheading in Studio for an outline. Three or more nonempty head
 
 On the public article, **Copy link** copies the canonical article URL without tracking parameters or a section fragment. **Share** opens the device’s sharing sheet where available and otherwise prepares an email. The editor preview omits both controls. **Copy code** copies the original source. When clipboard access is blocked, the reader selects the text for manual copying.
 
-Open a cover or body image to inspect it with **Zoom in**. Use **Fit image** to restore the full view and **Close** or Escape to return to the article. Wide equations scroll horizontally and show a cue when the reading column is too narrow.
+Open a cover or body image to inspect it with **Zoom in**. Use **Fit image** to restore the full view and **Close** or Escape to return to the article. Tall images fit within one screen until opened. An image that fails to load shows its alternative text. Wide equations scroll horizontally and show a cue when the reading column is too narrow.
 
 The [public client](../src/sanity/public-client.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective and no token. The archive, RSS feed and sitemap read summaries. The essay page and its generated sharing card reuse the same article query. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. This check always bypasses the Next.js cache.
 

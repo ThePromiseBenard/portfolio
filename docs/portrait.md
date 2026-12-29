@@ -6,7 +6,7 @@ The appearance menu offers light and dark modes with eight accent colours. Iris 
 
 ## Visual system
 
-Use [tokens.css](../src/app/tokens.css) for shared values and CSS Modules for component layout. Keep the four font families and their [license notices](../public/font-licenses.txt) together.
+Use [tokens.css](../src/app/tokens.css) for shared values and CSS Modules for component layout. Keep the four font families and their [license notices](../public/font-licenses.txt) together. The Fraunces files are trimmed from version 1.000 and add tone-marked ẹ, ọ, ị and ụ plus ǹ for Yoruba and Igbo, composed from the font’s own accents. Replacing them with a standard download loses those letters.
 
 | Role                    | Specification                                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
