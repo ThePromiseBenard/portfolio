@@ -1,0 +1,14 @@
+.index {
+  border-top: 1px solid var(--line);
+  padding-block: var(--section-gap);
+}
+.index article {
+  padding-block: 0;
+}
+.index article + article {
+  margin-top: clamp(50px, 8vw, 96px);
+}
+.index article p {
+  margin-block: 18px 14px;
+  max-width: 640px;
+}

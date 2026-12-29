@@ -1,0 +1,12 @@
+.agents/
+.next/
+.cloudflare/
+.vinext/
+dist/
+node_modules/
+next-env.d.ts
+pnpm-lock.yaml
+skills-lock.json
+promise.html
+public/font-licenses.txt
+src/sanity/sanity.types.ts

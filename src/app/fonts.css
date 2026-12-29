@@ -1,0 +1,90 @@
+/* System fonts stretched to the measured width of the real ones, so text wraps in the
+   same place before and after they load. Fraunces narrows as it grows and needs three. */
+@font-face {
+  font-family: "Display Fallback";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos");
+  size-adjust: 115%;
+  ascent-override: 85.04%;
+  descent-override: 22.17%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Display Fallback";
+  src:
+    local("Times New Roman Italic"), local("Liberation Serif Italic"), local("Tinos Italic");
+  font-style: italic;
+  size-adjust: 110%;
+  ascent-override: 88.91%;
+  descent-override: 23.18%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Display Title Fallback";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos");
+  size-adjust: 110%;
+  ascent-override: 88.91%;
+  descent-override: 23.18%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Display Title Fallback";
+  src:
+    local("Times New Roman Italic"), local("Liberation Serif Italic"), local("Tinos Italic");
+  font-style: italic;
+  size-adjust: 106%;
+  ascent-override: 92.26%;
+  descent-override: 24.06%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Display Large Fallback";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos");
+  size-adjust: 95%;
+  ascent-override: 102.95%;
+  descent-override: 26.84%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Display Large Fallback";
+  src:
+    local("Times New Roman Italic"), local("Liberation Serif Italic"), local("Tinos Italic");
+  font-style: italic;
+  size-adjust: 94%;
+  ascent-override: 104.04%;
+  descent-override: 27.13%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Body Fallback";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos");
+  size-adjust: 99.5%;
+  ascent-override: 73.87%;
+  descent-override: 26.63%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Body Fallback";
+  src:
+    local("Times New Roman Italic"), local("Liberation Serif Italic"), local("Tinos Italic");
+  font-style: italic;
+  size-adjust: 91.6%;
+  ascent-override: 80.24%;
+  descent-override: 28.93%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Sans Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 107.2%;
+  ascent-override: 90.49%;
+  descent-override: 23.32%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Mono Fallback";
+  src: local("Courier New"), local("Liberation Mono"), local("Cousine");
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}

@@ -1,0 +1,120 @@
+.pane {
+  --ink: var(--card-fg-color, CanvasText);
+  --paper: var(--card-bg-color, Canvas);
+  --muted: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  --rule: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    450 15px/1.5 var(--font-sans),
+    "Sans Fallback",
+    sans-serif;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+  & > div {
+    max-width: 580px;
+    padding: 28px clamp(16px, 6cqi, 44px) 48px;
+    margin: auto;
+  }
+  & h2 {
+    font:
+      460 28px/1.2 var(--font-display),
+      "Display Fallback",
+      serif;
+    letter-spacing: -0.03em;
+    margin: 0 0 16px;
+  }
+  & h2:not(:first-child) {
+    margin-top: 36px;
+  }
+  & h3,
+  & p,
+  & dl,
+  & dd {
+    margin: 0;
+  }
+  & small {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  & p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  & dl {
+    margin: 12px 0;
+  }
+  & dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 14px;
+    padding: 5px 0;
+  }
+  & dt {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  & dd {
+    text-align: right;
+  }
+}
+.search,
+.social {
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  & h3,
+  & p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+.search {
+  padding: 18px;
+  & strong {
+    font-weight: 550;
+  }
+  & h3 {
+    font-size: 21px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: #514296;
+    margin: 10px 0 5px;
+  }
+}
+:global([data-scheme="dark"]) .search h3 {
+  color: #bfc1fc;
+}
+.social {
+  & > div:last-child {
+    padding: 14px 18px 18px;
+  }
+  & h3 {
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.35;
+    margin: 3px 0;
+  }
+  & > svg,
+  & .photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1200/630;
+    background-size: cover;
+  }
+  & > svg * {
+    box-sizing: border-box;
+  }
+}

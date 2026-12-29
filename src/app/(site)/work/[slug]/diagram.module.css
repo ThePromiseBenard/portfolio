@@ -1,0 +1,80 @@
+.figure {
+  position: relative;
+  width: 100%;
+  max-width: 432px;
+  justify-self: center;
+  break-inside: avoid;
+  color: var(--accent);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8% 0 0;
+    pointer-events: none;
+    background: radial-gradient(currentColor 0.8px, transparent 1px) center / 13px 13px;
+    mask-image: radial-gradient(ellipse closest-side, black 30%, transparent 100%);
+    opacity: 0.24;
+  }
+
+  & svg {
+    position: relative;
+    width: 100%;
+    display: block;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & text {
+    font: 480 15px var(--sans);
+    fill: var(--ink);
+    stroke: none;
+  }
+
+  & .title,
+  & .value {
+    font: italic 460 26px var(--display);
+    letter-spacing: -0.025em;
+    fill: currentColor;
+  }
+
+  & .value {
+    font-size: 45px;
+  }
+
+  & .code,
+  & .note {
+    font: 400 14px var(--mono);
+    fill: currentColor;
+  }
+
+  & .code {
+    font-size: 18px;
+  }
+
+  @media (max-width: 370px) {
+    & text {
+      font-size: 16px;
+    }
+    & .note {
+      font-size: 15px;
+    }
+  }
+
+  & figcaption {
+    color: var(--faint);
+    font: 450 14px/1.5 var(--sans);
+    text-align: center;
+    text-wrap: balance;
+    margin: 16px auto 0;
+    max-width: 340px;
+  }
+}
+
+.sheet {
+  fill: var(--panel);
+}
+
+.guide {
+  stroke-dasharray: 2 4;
+  opacity: 0.72;
+}

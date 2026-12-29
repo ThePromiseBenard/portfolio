@@ -1,0 +1,16 @@
+#!/bin/sh
+# Verify before anything leaves this computer. Skip once with: git push --no-verify
+updates=0
+while read -r _ sha _ _; do
+  case $sha in *[!0]*) updates=1 ;; esac
+done
+# Deleting a remote branch sends no code.
+[ "$updates" = 1 ] || exit 0
+
+if ! git diff --quiet HEAD; then
+  echo "Uncommitted changes are part of this check but not of the push." >&2
+fi
+pnpm verify || {
+  echo "Push stopped. Fix the problem above and push again." >&2
+  exit 1
+}

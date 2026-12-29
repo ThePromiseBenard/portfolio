@@ -1,0 +1,73 @@
+@import "./tokens.css";
+
+/* Scope the public typography to the site and the reader inside Studio. */
+:where([data-portrait]) {
+  color: var(--ink);
+  font: 400 18px/1.625 var(--text);
+  -webkit-font-smoothing: antialiased;
+  &,
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  &,
+  body,
+  h1,
+  h2,
+  h3,
+  figure,
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font: 450 1em/1.36 var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+
+  h2 {
+    font-size: 30px;
+  }
+  h3 {
+    font-size: 24px;
+  }
+
+  a,
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    touch-action: manipulation;
+  }
+  button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  ::selection {
+    color: var(--paper);
+    background: var(--accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+  }
+
+  @media (max-width: 680px) {
+    &,
+    body {
+      font-size: 17px;
+    }
+    h2 {
+      font-size: 25px;
+      line-height: 1.29;
+    }
+  }
+}

@@ -1,0 +1,134 @@
+.object {
+  display: none;
+}
+
+@media screen and (min-width: 945px) {
+  .object {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 3%;
+    user-select: none;
+    width: min(30%, 300px);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    isolation: isolate;
+    transform: translateY(-48%);
+    background: radial-gradient(ellipse 48% 9% at 49% 91%, #0004, transparent);
+  }
+  .work {
+    --art: url("./art/computer.webp");
+  }
+  .writing {
+    --art: url("./art/typewriter.webp");
+  }
+  .object::before,
+  .object::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .object::before {
+    background: var(--art) center / contain no-repeat;
+    filter: grayscale(1);
+  }
+  .object::after {
+    background: var(--accent);
+    mask: var(--art) center / contain no-repeat;
+    mix-blend-mode: color;
+    opacity: 0.23;
+  }
+}
+
+/* Align the drawing surfaces with the perspective of each print. */
+.screen {
+  position: absolute;
+  left: 19%;
+  top: 18%;
+  width: 50%;
+  height: 35%;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--accent) 65%, white);
+  transform: rotate(4deg) skewX(-2deg);
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, currentColor 15%, transparent),
+    transparent 70%
+  );
+}
+.screen svg {
+  display: block;
+  width: 200%;
+  height: 100%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 1.2cqi currentColor);
+}
+.letter {
+  position: absolute;
+  top: 7%;
+  left: 38%;
+  transform: rotate(2deg) skewX(-3deg);
+  color: #302e36;
+  font: 500 4.05cqi/1.15 var(--mono);
+}
+.letter span,
+.letter em {
+  display: block;
+  width: max-content;
+}
+.letter span:first-child {
+  margin-bottom: 1.7cqi;
+}
+.letter em {
+  margin-top: 1.7cqi;
+  font: italic 530 4.7cqi/1.1 var(--display);
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 72;
+  color: light-dark(var(--accent), color-mix(in srgb, var(--accent) 45%, black));
+}
+
+@media screen and (min-width: 945px) and (prefers-reduced-motion: no-preference) {
+  .screen svg {
+    animation: sweep 4.6s cubic-bezier(0.25, 0.15, 0.4, 1) backwards;
+  }
+  .letter span {
+    animation: type 1.1s 0.35s backwards;
+  }
+  .letter span:nth-child(2) {
+    animation-delay: 1.85s;
+    animation-duration: 0.75s;
+  }
+  .letter span:nth-child(3) {
+    animation-delay: 2.8s;
+  }
+  .letter em {
+    animation: type 0.8s ease-in-out 4.1s backwards;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    /* A second instance replays the sequence on hover, then leaves the still frame. */
+    .object:hover .screen svg {
+      animation-name: sweep, sweep;
+    }
+    .object:hover .letter > * {
+      animation-name: type, type;
+    }
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes type {
+  from {
+    clip-path: inset(-10% 100% -10% -10%);
+  }
+  to {
+    clip-path: inset(-10% 0 -10% -10%);
+  }
+}

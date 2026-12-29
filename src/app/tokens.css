@@ -1,0 +1,86 @@
+[data-portrait] {
+  color-scheme: dark;
+  --paper: #121219;
+  --ink: #f2efe8;
+  --faint: #aaa9b5;
+  --accent: #bfc1fc;
+  --line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --panel: color-mix(in srgb, var(--paper) 98%, var(--ink));
+  --text: var(--font-body), "Body Fallback", Georgia, serif;
+  --display: var(--font-display), "Display Fallback", Georgia, serif;
+  --display-title: var(--font-display), "Display Title Fallback", Georgia, serif;
+  --display-large: var(--font-display), "Display Large Fallback", Georgia, serif;
+  --sans: var(--font-sans), "Sans Fallback", Arial, sans-serif;
+  --mono: var(--font-mono), "Mono Fallback", monospace;
+  --page-width: 1100px;
+  --gutter: 24px;
+  --section-gap: 72px;
+  --control-height: 44px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press: 160ms;
+  --fade: 200ms;
+  --reveal: 220ms;
+  --grain: 0.047;
+  --glow: 6%;
+}
+
+[data-portrait="light"] {
+  color-scheme: light;
+  --paper: #f9f8f4;
+  --ink: #222128;
+  --faint: #676472;
+  --accent: #514296;
+  --grain: 0.035;
+  --glow: 3.3%;
+}
+
+@media (max-width: 680px) {
+  [data-portrait] {
+    --section-gap: 49px;
+  }
+}
+@media (max-width: 370px) {
+  [data-portrait] {
+    --gutter: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-portrait] {
+    --press: 0s;
+    --fade: 0s;
+    --reveal: 0s;
+  }
+}
+
+/* Each colour is also used on the matching swatch, which inherits the page mode. */
+[data-tint="Iris"] {
+  --accent: light-dark(#514296, #bfc1fc);
+}
+[data-tint="Graphite"] {
+  --accent: light-dark(#49423c, #d4cfc8);
+  --paper: light-dark(#faf8f5, #141312);
+}
+[data-tint="Apricot"] {
+  --accent: light-dark(#9c421f, #f4ab8b);
+  --paper: light-dark(#fff8f1, #1b1511);
+}
+[data-tint="Rose"] {
+  --accent: light-dark(#a4324d, #f4a9b5);
+  --paper: light-dark(#fff5f6, #1d1115);
+}
+[data-tint="Pollen"] {
+  --accent: light-dark(#855107, #e9c787);
+  --paper: light-dark(#fcf9ed, #1a1710);
+}
+[data-tint="Lake"] {
+  --accent: light-dark(#28696c, #8fc0c4);
+  --paper: light-dark(#eff9f8, #111819);
+}
+[data-tint="Moss"] {
+  --accent: light-dark(#256038, #98c6a2);
+  --paper: light-dark(#f5f9f0, #101914);
+}
+[data-tint="Blue"] {
+  --accent: light-dark(#3858a0, #9fb6f0);
+  --paper: light-dark(#f3f6ff, #101423);
+}

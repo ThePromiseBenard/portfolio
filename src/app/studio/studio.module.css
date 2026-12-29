@@ -1,0 +1,882 @@
+.studio {
+  margin: 0;
+}
+.studio [data-equation-preview] {
+  overflow-x: auto;
+  padding-block: 1rem;
+  text-align: center;
+}
+
+/* Keep the publishing UI in Studio's colour scheme, even when it differs from the OS. */
+.studio [data-desk],
+.studio [data-writing-stats] {
+  --ink: var(--card-fg-color, CanvasText);
+  --paper: var(--card-bg-color, Canvas);
+  --muted: color-mix(in srgb, var(--ink) 68%, var(--paper));
+  --rule: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  --iris: #514296;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press: 160ms;
+  --fade: 200ms;
+  color: var(--ink);
+  font:
+    450 15px/1.5 var(--font-sans),
+    "Sans Fallback",
+    sans-serif;
+
+  & *,
+  & *::before {
+    box-sizing: border-box;
+  }
+  & :is(a, button) {
+    cursor: pointer;
+    color: inherit;
+  }
+
+  & button {
+    background: none;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    min-height: 44px;
+  }
+
+  & :is(a, button, input, select):focus-visible {
+    outline: 2px solid var(--iris);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio [data-desk],
+  .studio [data-writing-stats] {
+    --press: 0s;
+    --fade: 0s;
+  }
+}
+
+.studio [data-scheme="dark"] :is([data-desk], [data-writing-stats]) {
+  --iris: #bfc1fc;
+}
+
+.studio [data-desk] {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--paper);
+  container-type: inline-size;
+
+  & > div {
+    max-width: 1064px;
+    margin: auto;
+    padding: clamp(28px, 6vh, 64px) clamp(18px, 5cqi, 48px) 88px;
+  }
+  & header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 20px;
+    margin-bottom: 40px;
+  }
+  & small {
+    color: var(--muted);
+    font:
+      12px/1.5 var(--font-mono),
+      "Mono Fallback",
+      monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  & h1 {
+    margin: 8px 0 0;
+    font:
+      460 clamp(36px, 5.4cqi, 52px)/1.04 var(--font-display),
+      "Display Fallback",
+      serif;
+    letter-spacing: -0.035em;
+  }
+  & em {
+    color: var(--iris);
+  }
+  & h2 {
+    font:
+      460 24px/1.25 var(--font-display),
+      "Display Fallback",
+      serif;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  & p {
+    color: var(--muted);
+    margin: 8px 0;
+  }
+  & a {
+    text-decoration: none;
+  }
+  & svg {
+    flex: none;
+    font-size: 21px;
+  }
+  & ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  & time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  & header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px 0 14px;
+    min-height: 44px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 999px;
+    font-weight: 600;
+    transition:
+      transform var(--press) var(--ease-out),
+      background-color var(--fade) ease;
+  }
+  & header a:active,
+  & button:active {
+    transform: scale(0.97);
+  }
+  & button {
+    transition: transform var(--press) var(--ease-out);
+  }
+  & p button {
+    color: var(--iris);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & [data-empty] {
+    border-top: 1px solid var(--rule);
+    padding: 44px 0;
+  }
+
+  /* The state is always written out. The dot only helps when scanning. */
+  & [data-state] {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  & [data-state]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid;
+  }
+  & [data-state="Published"]::before {
+    background: currentColor;
+  }
+  & [data-state="Unpublished edits"] {
+    color: var(--iris);
+  }
+  & [data-state="Unpublished edits"]::before {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+
+  & [data-unfinished] {
+    margin-bottom: 48px;
+    & ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    & li a {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 18px 20px;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      transition:
+        transform var(--press) var(--ease-out),
+        border-color var(--fade) ease;
+      &:active {
+        transform: scale(0.985);
+      }
+    }
+    & strong {
+      margin: 12px 0 6px;
+      font:
+        460 21px/1.26 var(--font-display),
+        "Display Fallback",
+        serif;
+      letter-spacing: -0.018em;
+      text-wrap: pretty;
+    }
+    & time {
+      margin-top: auto;
+      padding-top: 16px;
+      font-size: 13px;
+    }
+  }
+
+  & [data-filters] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(18px, 3cqi, 32px);
+    border-bottom: 1px solid var(--rule);
+  }
+  & [aria-pressed] {
+    min-height: 48px;
+    color: var(--muted);
+    font-weight: 550;
+  }
+  & [aria-pressed="true"] {
+    color: var(--iris);
+    box-shadow: inset 0 -2px;
+  }
+  & [aria-pressed] span {
+    display: inline-block;
+    min-width: 2ch;
+    text-align: left;
+    margin-left: 3px;
+    font:
+      12px var(--font-mono),
+      "Mono Fallback",
+      monospace;
+  }
+  & [data-controls] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  & label,
+  & [data-select] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    color: var(--muted);
+  }
+  & label {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  & label:focus-within,
+  & [data-select]:focus-within {
+    outline: 2px solid var(--iris);
+    outline-offset: 2px;
+  }
+  & input,
+  & select {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    &:focus-visible {
+      outline: none;
+    }
+  }
+  /* The select fills its frame, so the arrow is part of the target. */
+  & select {
+    appearance: none;
+    padding: 0 38px 0 14px;
+    cursor: pointer;
+    & option {
+      background: var(--paper);
+    }
+  }
+  & [data-select] svg {
+    margin-left: -34px;
+    margin-right: 13px;
+    pointer-events: none;
+  }
+  & input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  & [data-result] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 14px;
+    min-height: 44px;
+  }
+  & [data-result] button {
+    color: var(--iris);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  & [data-library] {
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+    & li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 66px;
+      align-items: center;
+      column-gap: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+    & li > a:first-child {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 116px 136px 148px;
+      align-items: baseline;
+      gap: 4px 16px;
+      padding-block: 15px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    & strong {
+      color: var(--ink);
+      font:
+        460 19px/1.3 var(--font-display),
+        "Display Fallback",
+        serif;
+      letter-spacing: -0.014em;
+      text-wrap: pretty;
+    }
+    & a[target] {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 44px;
+      color: var(--iris);
+    }
+  }
+
+  /* Side by side, most titles take two lines. Reserving both keeps the list below still. */
+  @container (min-width: 620px) {
+    & [data-unfinished] strong {
+      min-height: 2.52em;
+    }
+  }
+  @container (max-width: 860px) {
+    & [data-library] li > a:first-child {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      & strong {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+  @container (max-width: 560px) {
+    & > div {
+      padding-top: 28px;
+    }
+    & header {
+      margin-bottom: 28px;
+    }
+    & [data-unfinished] {
+      margin-bottom: 36px;
+    }
+    & [data-controls] {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    & label {
+      grid-column: 1 / -1;
+    }
+    /* Smaller text makes iOS zoom in on focus. */
+    & input,
+    & select {
+      font-size: 16px;
+    }
+    & [data-filters] {
+      gap: 0 10px;
+      font-size: 13px;
+    }
+    & [aria-pressed] {
+      letter-spacing: -0.01em;
+    }
+    & [aria-pressed] span {
+      margin-left: 1px;
+      font-size: 11px;
+    }
+    & [data-library] li {
+      column-gap: 10px;
+    }
+    & [data-library] li > a:first-child {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 14px;
+      font-size: 13px;
+      & time {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    & [data-library] a:hover strong,
+    & button:hover {
+      color: var(--iris);
+    }
+    & a[target]:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    & [data-unfinished] a:hover {
+      border-color: color-mix(in srgb, var(--iris) 50%, transparent);
+    }
+    & header a:hover {
+      background: var(--iris);
+    }
+  }
+}
+
+.studio [data-writing-stats] {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+  & [data-toolbar],
+  & [data-shortcuts] {
+    display: flex;
+    gap: 0 18px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  & [data-toolbar] {
+    border-bottom: 1px solid var(--rule);
+    & span {
+      margin-right: auto;
+    }
+    & [aria-expanded="true"] {
+      box-shadow: inset 0 -2px;
+      color: var(--iris);
+    }
+    & [data-ready]::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 8px;
+      border: 1.5px solid;
+      border-radius: 50%;
+    }
+    & [data-ready="true"]::before {
+      background: currentColor;
+    }
+  }
+  & [data-panel] {
+    max-height: min(340px, 43vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--ink) 3%, transparent);
+    transition:
+      opacity var(--fade) ease,
+      transform var(--fade) var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  & [data-shortcuts] {
+    border-top: 1px solid var(--rule);
+    & button {
+      color: var(--iris);
+    }
+  }
+  & p {
+    margin: 8px 0 14px;
+  }
+  & ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  & li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  & button {
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  & li button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+  }
+  & button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & strong {
+    color: var(--ink);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  & [data-checks] button {
+    justify-content: space-between;
+    & strong {
+      flex-shrink: 1;
+    }
+    & span {
+      color: var(--iris);
+      font-size: 13px;
+      white-space: normal;
+      text-align: right;
+    }
+    & span:not([data-state]) {
+      max-width: 65%;
+    }
+    & [data-state="Entered"] {
+      color: var(--muted);
+    }
+  }
+  & [data-picture] {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    & button {
+      min-width: 0;
+    }
+    & button + button {
+      width: auto;
+      flex-shrink: 0;
+      color: var(--iris);
+    }
+    & span {
+      white-space: normal;
+    }
+    & small {
+      display: block;
+      font-size: 13px;
+    }
+    & [data-thumb] {
+      width: 56px;
+      height: 42px;
+      flex-shrink: 0;
+      background-size: cover;
+      border-radius: 4px;
+    }
+  }
+  @container (max-width: 530px) {
+    & [data-toolbar] {
+      gap: 0 12px;
+      justify-content: space-between;
+    }
+    & [data-toolbar] span {
+      width: 100%;
+    }
+    & [data-toolbar] button {
+      font-size: 13px;
+    }
+  }
+  @container (max-width: 380px) {
+    & [data-picture] {
+      display: block;
+    }
+    & [data-shortcuts] {
+      gap: 0 12px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    & button:hover {
+      color: var(--iris);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+/* The same measurements as preview.module.css, reader.module.css and sharing.module.css. */
+.studio [data-pane-loading] {
+  --ink: var(--card-fg-color, CanvasText);
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  container-type: inline-size;
+}
+.studio [data-pane-loading="preview"] {
+  display: flex;
+  flex-direction: column;
+  font:
+    500 14px/1.4 var(--font-sans),
+    "Sans Fallback",
+    sans-serif;
+  & > div:first-of-type {
+    display: flex;
+    align-items: center;
+    min-height: 53px;
+    box-sizing: border-box;
+    padding-inline: 16px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  }
+  & [data-portrait] {
+    flex: 1;
+    padding-inline: var(--gutter);
+    background: var(--paper);
+    color: var(--ink);
+    & > div {
+      max-width: 684px;
+      margin: auto;
+      padding-top: clamp(32px, 6.4cqi, 76px);
+    }
+    & p {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      color: var(--faint);
+    }
+    & h1 {
+      margin: 25px 0;
+      font: 480 clamp(42px, 6.2cqi, 65px)/1.09 var(--display-title);
+      letter-spacing: -0.036em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    & h1 + p {
+      height: 20px;
+      margin-bottom: 38px;
+    }
+    & div > div {
+      margin-top: 36px;
+      font-size: clamp(18px, 2.2cqi, 21px);
+      line-height: 1.66;
+    }
+    & div > div + div {
+      margin-top: 1.05em;
+    }
+  }
+  @container (max-width: 680px) {
+    & [data-portrait] h1 {
+      margin: 18px 0 22px;
+      font-family: var(--display);
+      font-size: clamp(34px, 9cqi, 48px);
+    }
+  }
+}
+.studio [data-pane-loading="sharing"] {
+  font:
+    450 15px/1.5 var(--font-sans),
+    "Sans Fallback",
+    sans-serif;
+  & > div {
+    max-width: 580px;
+    margin: auto;
+    padding: 28px clamp(16px, 6cqi, 44px);
+  }
+  & h2 {
+    margin: 0 0 16px;
+    font:
+      460 28px/1.2 var(--font-display),
+      "Display Fallback",
+      serif;
+    letter-spacing: -0.03em;
+  }
+  & [data-block] {
+    height: 158px;
+    border-radius: 14px;
+  }
+  & p {
+    margin: 12px 0 36px;
+    line-height: 31px;
+  }
+  & h2 + [data-block]:last-child {
+    height: auto;
+    aspect-ratio: 1200/800;
+  }
+}
+
+.studio [data-studio-icon] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center top / cover;
+}
+
+/* The editor reads like the published essay. Sanity's own test IDs are the
+   steadiest hooks it offers, and tests/studio-editor.spec.ts checks each one. */
+.studio [data-testid="document-pane"] {
+  --iris: #514296;
+  --measure: clamp(960px, 56vw, 1120px);
+
+  /* The title field is already the heading of this page. */
+  & [data-testid="form-view"] > div:has([data-testid="document-panel-document-title"]) {
+    display: none;
+  }
+  & [data-testid="document-panel-scroller"] > div:has([data-testid="form-view"]) {
+    max-width: calc(var(--measure) + 40px);
+    padding-top: 16px;
+  }
+  & [data-title-input] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    field-sizing: content;
+    resize: none;
+    overflow: hidden;
+    /* Room for descenders on the last line. */
+    padding: 0 0 0.12em;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font:
+      480 clamp(34px, 5vw, 60px)/1.08 var(--font-display),
+      "Display Fallback",
+      serif;
+    letter-spacing: -0.034em;
+    &::placeholder {
+      color: inherit;
+      opacity: 0.4;
+    }
+  }
+  /* Both fields keep their names for assistive technology. Their action menus
+     stay available without taking a row of their own. */
+  & [data-testid="field-title"],
+  & [data-testid="field-body"] {
+    position: relative;
+    & > [data-ui="Flex"]:first-child,
+    & [data-ui="Flex"]:has(> [data-ui="fieldHeaderContentBox"] label[for="title"]) {
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      justify-content: flex-end;
+      & > [data-ui="fieldHeaderContentBox"] {
+        flex: none;
+        min-width: 0;
+        margin-right: 40px;
+      }
+    }
+    & label[for="title"],
+    & > [data-ui="Flex"]:first-child legend {
+      position: absolute;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  & [data-testid="field-title"] {
+    margin-block: -16px;
+  }
+
+  & [data-testid="pt-editor"][data-fullscreen="false"] {
+    height: auto;
+    resize: none;
+    overflow: visible;
+    background: none;
+    & [data-testid="pt-editor__toolbar-card"] {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      box-shadow: 0 1px color-mix(in srgb, currentColor 16%, transparent);
+    }
+    /* Give an empty essay a page to click on. Code blocks nest their own editor. */
+    & [contenteditable]:not([contenteditable] *) {
+      min-height: max(320px, 60dvh);
+    }
+  }
+  /* The essay sits on the page, not in a form box. This empty layer draws the outline.
+     Errors keep their icon. */
+  &
+    [data-testid="field-body"]
+    [data-testid="change-bar__field-wrapper"]:has([data-testid="pt-editor"])
+    > div
+    > div:empty {
+    display: none;
+  }
+  /* Sanity caps each block at 640px and indents its text. */
+  & [data-testid="pt-editor"] [contenteditable]:not([contenteditable] *) > * {
+    max-width: var(--measure);
+  }
+  & [data-testid="text-block__wrapper"] > [data-ui="Flex"],
+  & [data-ui="Flex"]:has(> [data-ui="Box"] > div > [data-testid="pte-block-object"]) {
+    padding-inline: 0;
+  }
+}
+.studio [data-scheme="dark"] [data-testid="document-pane"],
+.studio [data-testid="document-pane"][data-scheme="dark"] {
+  --iris: #bfc1fc;
+}
+
+.studio [data-testid="pt-editor"] [contenteditable] {
+  & [data-testid^="text-style--"] {
+    font:
+      400 clamp(19px, 1.5vw, 21px)/1.65 var(--font-body),
+      "Body Fallback",
+      serif;
+  }
+  & [data-testid="text-style--h2"] {
+    font:
+      450 32px/1.24 var(--font-display),
+      "Display Fallback",
+      serif;
+    letter-spacing: -0.028em;
+  }
+  & [data-testid="text-style--h3"] {
+    font:
+      450 25px/1.24 var(--font-display),
+      "Display Fallback",
+      serif;
+    letter-spacing: -0.02em;
+  }
+  & [data-testid="text-style--blockquote"] {
+    font:
+      italic 430 21px/1.5 var(--font-display),
+      "Display Fallback",
+      serif;
+  }
+}
+
+/* Newer parts of Studio read these instead of the fonts in the theme. */
+.studio {
+  --sui-sans: var(--font-sans);
+  --sui-mono: var(--font-mono);
+  --sui-body-0: 400 10px/1.5 var(--font-sans);
+  --sui-body-1: 400 13px/1.5 var(--font-sans);
+  --sui-body-2: 400 15px/1.5 var(--font-sans);
+  --sui-body-3: 400 18px/1.5 var(--font-sans);
+  --sui-body-4: 400 21px/1.5 var(--font-sans);
+  --sui-code-0: 400 10px/1.5 var(--font-mono);
+  --sui-code-1: 400 13px/1.5 var(--font-mono);
+  --sui-code-2: 400 16px/1.5 var(--font-mono);
+  --sui-code-3: 400 19px/1.5 var(--font-mono);
+  --sui-code-4: 400 22px/1.5 var(--font-mono);
+  --sui-eyebrow-0: 400 8.1px/1.15 var(--font-sans);
+  --sui-eyebrow-1: 400 9.5px/1.15 var(--font-sans);
+  --sui-eyebrow-2: 400 10.8px/1.15 var(--font-sans);
+  --sui-eyebrow-3: 400 12.25px/1.15 var(--font-sans);
+  --sui-eyebrow-4: 400 13.6px/1.15 var(--font-sans);
+  --sui-eyebrow-5: 400 15px/1.15 var(--font-sans);
+  --sui-heading-0: 400 13px/1.25 var(--font-sans);
+  --sui-heading-1: 400 16px/1.25 var(--font-sans);
+  --sui-heading-2: 400 21px/1.25 var(--font-sans);
+  --sui-heading-3: 400 27px/1.25 var(--font-sans);
+  --sui-heading-4: 400 33px/1.25 var(--font-sans);
+  --sui-heading-5: 400 38px/1.25 var(--font-sans);
+}
+
+/* A filled accent row outshouts the document beside it. */
+.studio [data-testid="document-list-pane"] a[data-selected][data-scheme] {
+  --card-bg-color: color-mix(in srgb, #514296 11%, transparent);
+  --card-fg-color: #222128;
+  --card-muted-fg-color: #676472;
+  --card-icon-color: #676472;
+  background-color: var(--card-bg-color);
+  color: var(--card-fg-color);
+  box-shadow: inset 2px 0 #514296;
+}
+.studio [data-testid="document-list-pane"] a[data-selected][data-scheme="dark"] {
+  --card-bg-color: color-mix(in srgb, #bfc1fc 13%, transparent);
+  --card-fg-color: #f2efe8;
+  --card-muted-fg-color: #aaa9b5;
+  --card-icon-color: #aaa9b5;
+  box-shadow: inset 2px 0 #bfc1fc;
+}
