@@ -18,7 +18,10 @@ export function ImageViewer({ image, cover }: { image: ArticleImage; cover: bool
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"closed" | "fit" | "zoom">("closed");
-  const [failed, setFailed] = useState(false);
+  const retry = useRef<HTMLButtonElement>(null);
+  const [status, setStatus] = useState<"ready" | "failed" | "retrying">("ready");
+  const [attempt, setAttempt] = useState(0);
+  const [restoreFocus, setRestoreFocus] = useState(false);
   const zoomed = mode === "zoom";
   useEffect(() => {
     const area = frame.current;
@@ -28,12 +31,60 @@ export function ImageViewer({ image, cover }: { image: ArticleImage; cover: bool
     area.scrollTop = (area.scrollHeight - area.clientHeight) / 2;
   }, [zoomed]);
   const props = { src: image, projectId, dataset };
+  const ratio = { "--ratio": aspectRatio(image) } as CSSProperties;
+  const sizes =
+    "(max-width: 370px) calc(100vw - 40px), (max-width: 732px) calc(100vw - 48px), 684px";
 
-  if (failed) {
+  if (status !== "ready") {
+    const retrying = status === "retrying";
     return (
-      <div className={styles.missing}>
-        <strong>This image didn’t load.</strong>
-        {image.alt && <p>{image.alt}</p>}
+      <div className={styles.missing} style={ratio}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 40 32"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M9 3H4a3 3 0 0 0-3 3v20a3 3 0 0 0 3 3h26M15 3h21a3 3 0 0 1 3 3v20a3 3 0 0 1-1 2M1 23l9-8 13 14M22 18l5-4 12 10M7 1l27 30" />
+        </svg>
+        {image.alt && <p className={styles.description}>{image.alt}</p>}
+        <p role="status">
+          {retrying
+            ? "Loading the image…"
+            : attempt
+              ? "The image still didn’t load. Check your connection."
+              : "This image didn’t load."}
+        </p>
+        <button
+          ref={retry}
+          type="button"
+          aria-disabled={retrying}
+          onClick={() => {
+            if (retrying) return;
+            setAttempt(attempt + 1);
+            setStatus("retrying");
+          }}
+        >
+          Try again
+        </button>
+        {retrying && (
+          <Image
+            {...props}
+            key={attempt}
+            alt=""
+            sizes={sizes}
+            loading="eager"
+            onLoad={() => {
+              // Keep keyboard readers on the image when the retry button goes away.
+              setRestoreFocus(document.activeElement === retry.current);
+              setStatus("ready");
+            }}
+            onError={() => setStatus("failed")}
+          />
+        )}
       </div>
     );
   }
@@ -43,7 +94,8 @@ export function ImageViewer({ image, cover }: { image: ArticleImage; cover: bool
       <button
         type="button"
         className={styles.enlarge}
-        style={{ "--ratio": aspectRatio(image) } as CSSProperties}
+        style={ratio}
+        autoFocus={restoreFocus}
         aria-haspopup="dialog"
         aria-label={`Enlarge image · ${image.alt || "Article image"}`}
         onClick={() => {
@@ -56,10 +108,10 @@ export function ImageViewer({ image, cover }: { image: ArticleImage; cover: bool
           alt={image.alt ?? ""}
           // An error can happen before React attaches its handler.
           ref={(node) => {
-            if (node?.complete && node.currentSrc && !node.naturalWidth) setFailed(true);
+            if (node?.complete && node.currentSrc && !node.naturalWidth) setStatus("failed");
           }}
-          onError={() => setFailed(true)}
-          sizes="(max-width: 370px) calc(100vw - 40px), (max-width: 732px) calc(100vw - 48px), 684px"
+          onError={() => setStatus("failed")}
+          sizes={sizes}
           loading={cover ? "eager" : "lazy"}
         />
       </button>

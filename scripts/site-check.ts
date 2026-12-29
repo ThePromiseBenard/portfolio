@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import type { Page } from "@playwright/test";
 import { projects } from "../src/content/projects";
+import { essaysPerPage } from "../src/lib/pagination";
 import { validSlug } from "../src/sanity/slug";
 
 // Use Chromium only as a parser. Never run the site's scripts or follow URLs from the feed.
@@ -112,7 +113,7 @@ export async function verifySite(page: Page, target: string, slug?: string, orig
   );
   assert.deepEqual(
     writing.links,
-    paths,
+    paths.slice(0, essaysPerPage),
     "Writing and RSS disagree on published essays or their order",
   );
   assert.deepEqual(home.links, paths.slice(0, 3), "Recent essays on Home are out of date");

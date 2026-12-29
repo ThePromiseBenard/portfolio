@@ -38,13 +38,13 @@ Use the body editor for paragraphs, headings, subheadings, quotes, lists, links 
 
 ### Details
 
-Add a summary and a unique URL slug. Generate the slug from the title or use up to 96 lowercase letters, digits and single hyphens. Set **First published** to the original publication time. This field does not schedule publication, so Studio warns about a future date. It also suggests keeping titles to 80 characters. Neither warning blocks publishing. While a published version exists, Studio checks that edits keep its slug and date, even if the title changes.
+Add a summary and a unique URL slug. The summary introduces the essay in the archive, in related-essay cards, in the feed and in search results. The essay page itself opens straight into the text. Generate the slug from the title or use up to 96 lowercase letters, digits and single hyphens. Set **First published** to the original publication time. This field does not schedule publication, so Studio warns about a future date. It also suggests keeping titles to 80 characters. Neither warning blocks publishing. While a published version exists, Studio checks that edits keep its slug and date, even if the title changes.
 
 Choose one category from Engineering, Interface design, Performance, Physics or Teaching. Tags and a cover image are optional. Tags must be distinct even when capitalisation differs.
 
 ### Links and SEO
 
-Add related articles and [portfolio projects](../src/content/projects.ts). An article cannot link to itself or repeat a related item.
+Add related articles and [portfolio projects](../src/content/projects.ts). Projects are for your own reference and do not appear on the essay page. An article cannot link to itself or repeat a related item.
 
 Optionally override the search title, description and sharing image. The public pages use the article title, summary and cover when the corresponding overrides are blank. Without a sharing image or cover, the site generates a Portrait card from the published search title and category.
 
@@ -62,15 +62,15 @@ Sanity controls access to the document. The [preview view](../src/sanity/preview
 
 ## Public reading
 
-The homepage shows up to three recent essays below selected work. The [writing archive](http://localhost:3333/writing) lists published articles newest first, using the document ID to break ties. When two or more categories have articles, readers can filter and share the result, for example `/writing?category=physics`. With no articles, the homepage omits the section and the archive links to the author's lessons.
+The homepage shows up to three recent essays below selected work. The [writing archive](http://localhost:3333/writing) lists published articles newest first, using the document ID to break ties. When two or more categories have articles, readers can filter and share the result, for example `/writing?category=physics`. The archive shows [eight essays per page](../src/lib/pagination.ts). Later pages have their own address, such as `/writing?page=2`, and a page number past the end opens the last page. With no articles, the homepage omits the section and the archive links to the author's lessons.
 
-Each essay lives at `/writing/<slug>`. The article route waits for the published essay before showing the page so a direct visit works without JavaScript. A slow Sanity response can delay the first view. Dates use Lagos time. The reader uses the same reading-time estimate and equation renderer as Studio. Related essays link to published articles. If none of your chosen essays are available, **Keep reading** suggests up to two other published articles, favouring the same category and then the newest publication. This automatic selection appears only on the public site. Related projects link to their case studies at `/work/<slug>`. If Sanity cannot be reached, the archive offers a retry and the rest of the portfolio remains available.
+Each essay lives at `/writing/<slug>`. The article route waits for the published essay before showing the page so a direct visit works without JavaScript. A slow Sanity response can delay the first view. Dates use Lagos time. The reader uses the same reading-time estimate and equation renderer as Studio. Related essays link to published articles. If none of your chosen essays are available, **Keep reading** suggests up to two other published articles, favouring the same category and then the newest publication. This automatic selection appears only on the public site. If Sanity cannot be reached, the archive offers a retry and the rest of the portfolio remains available.
 
 Use Heading and Subheading in Studio for an outline. Three or more nonempty headings add **On this page**. Section links use the block key so changing the heading text keeps links intact. In a Studio preview these links navigate within the open pane.
 
 On the public article, **Copy link** copies the canonical article URL without tracking parameters or a section fragment. **Share** opens the device’s sharing sheet where available and otherwise prepares an email. The editor preview omits both controls. **Copy code** copies the original source. When clipboard access is blocked, the reader selects the text for manual copying.
 
-Open a cover or body image to inspect it with **Zoom in**. Use **Fit image** to restore the full view and **Close** or Escape to return to the article. Tall images fit within one screen until opened. An image that fails to load shows its alternative text. Wide equations scroll horizontally and show a cue when the reading column is too narrow.
+Open a cover or body image to inspect it with **Zoom in**. Use **Fit image** to restore the full view and **Close** or Escape to return to the article. Tall images fit within one screen until opened. An image that fails to load keeps its place, shows its alternative text and offers **Try again**. Wide equations scroll horizontally and show a cue when the reading column is too narrow.
 
 The [public client](../src/sanity/public-client.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective and no token. The archive, RSS feed and sitemap read summaries. The essay page and its generated sharing card reuse the same article query. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. This check always bypasses the Next.js cache.
 

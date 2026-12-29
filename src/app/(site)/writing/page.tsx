@@ -1,11 +1,13 @@
 import { pages } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
+import { paginate } from "@/lib/pagination";
 import { reportFailure } from "@/lib/monitoring";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Opening } from "@/components/portfolio/opening";
 import shared from "@/components/portfolio/sections.module.css";
 import { PublicationDate } from "@/components/writing/date";
+import { Pagination } from "@/components/writing/pagination";
 import styles from "@/components/writing/writing.module.css";
 import { profile } from "@/content/profile";
 import { categories, categoryName } from "@/sanity/categories";
@@ -35,7 +37,7 @@ export default function Writing({ searchParams }: Props) {
 }
 
 async function Archive({ searchParams }: Props) {
-  const { category } = await searchParams;
+  const { category, page: requested } = await searchParams;
   const articles = await getArchive().catch((error) => {
     reportFailure("/writing", "sanity", error);
     return null;
@@ -47,6 +49,9 @@ async function Archive({ searchParams }: Props) {
         <form action="/writing" method="get">
           {typeof category === "string" && (
             <input type="hidden" name="category" value={category} />
+          )}
+          {typeof requested === "string" && (
+            <input type="hidden" name="page" value={requested} />
           )}
           <button type="submit" className={shared.link}>
             Try again
@@ -73,8 +78,9 @@ async function Archive({ searchParams }: Props) {
   const visible = selected
     ? articles.filter((item) => item.category === selected.value)
     : articles;
+  const { items, page, total } = paginate(visible, requested);
   return (
-    <section className={styles.archive} aria-label="Essays">
+    <section id="essays" tabIndex={-1} className={styles.archive} aria-label="Essays">
       {topics.length > 1 && (
         <nav className={styles.topics} aria-label="Filter essays by category">
           <Link scroll={false} href="/writing" aria-current={!selected ? "page" : undefined}>
@@ -92,7 +98,7 @@ async function Archive({ searchParams }: Props) {
           ))}
         </nav>
       )}
-      {visible.map((item) => (
+      {items.map((item) => (
         <article key={item._id} className={shared.entry}>
           <div className={shared.side}>
             {categoryName(item.category) && (
@@ -108,6 +114,7 @@ async function Archive({ searchParams }: Props) {
           </div>
         </article>
       ))}
+      <Pagination page={page} total={total} category={selected ? selected.value : undefined} />
     </section>
   );
 }

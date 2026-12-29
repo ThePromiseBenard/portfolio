@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/projects";
 import { readingStats } from "@/lib/reading";
 import { categoryName } from "@/sanity/categories";
 import type { ARTICLE_QUERY_RESULT } from "@/sanity/sanity.types";
@@ -22,21 +21,10 @@ export function ArticleReader({ article, components, preview, shareUrl }: Props)
   const linkProps = preview
     ? { target: "_blank", rel: "noopener noreferrer", prefetch: false }
     : {};
-  const {
-    title,
-    category,
-    publishedAt,
-    summary,
-    body,
-    cover,
-    tags,
-    related,
-    relatedProjects,
-  } = article;
+  const { title, category, publishedAt, body, cover, tags, related } = article;
   const { minutes } = readingStats(body);
   const sections = articleSections(body);
   const furtherReading = related?.length ? related : article.suggestions;
-  const work = projects.filter((p) => relatedProjects?.includes(p.slug));
   return (
     <div className={styles.viewport}>
       <article className={styles.reader}>
@@ -66,7 +54,6 @@ export function ArticleReader({ article, components, preview, shareUrl }: Props)
               {minutes > 0 && <span>{minutes} min read</span>}
             </span>
           </div>
-          {summary && <p className={styles.lead}>{summary}</p>}
         </header>
         {cover && <ArticleFigure image={cover} cover />}
         {body?.length ? (
@@ -79,35 +66,39 @@ export function ArticleReader({ article, components, preview, shareUrl }: Props)
         ) : null}
         <footer className={styles.end}>
           {!!tags?.length && (
-            <p>
-              Topics <span>{tags.join(" · ")}</span>
-            </p>
-          )}
-          {work.length > 0 && (
-            <p>
-              Related work
-              <span>
-                {work.map((project) => (
-                  <Link {...linkProps} key={project.slug} href={`/work/${project.slug}`}>
-                    {project.name}
-                  </Link>
-                ))}
-              </span>
-            </p>
-          )}
-          {!!furtherReading?.length && (
-            <section>
-              <h2>{related?.length ? "Related essays" : "Keep reading"}</h2>
-              {furtherReading.map((item) => (
-                <Link {...linkProps} key={item._id} href={`/writing/${item.slug}`}>
-                  {item.title}
-                </Link>
-              ))}
+            <section className={styles.detail}>
+              <h2 className={shared.label}>Topics</h2>
+              <p>{tags.join("\u00a0· ")}</p>
             </section>
           )}
-          <Link {...linkProps} href="/writing" className={shared.link}>
-            All writing
-          </Link>
+          <section className={styles.next}>
+            <div>
+              {!!furtherReading?.length && (
+                <h2>{related?.length ? "Related essays" : "Keep reading"}</h2>
+              )}
+              <Link {...linkProps} href="/writing" className={shared.link}>
+                All writing
+              </Link>
+            </div>
+            {!!furtherReading?.length && (
+              <ul>
+                {furtherReading.map((item) => (
+                  <li key={item._id}>
+                    {categoryName(item.category) && (
+                      <span className={shared.label}>{categoryName(item.category)}</span>
+                    )}
+                    <h3>
+                      <Link {...linkProps} href={`/writing/${item.slug}`}>
+                        {item.title}
+                      </Link>
+                    </h3>
+                    <p>{item.summary}</p>
+                    <PublicationDate value={item.publishedAt} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </footer>
       </article>
     </div>

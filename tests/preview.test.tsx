@@ -35,6 +35,7 @@ test("the preview uses the reader and sends links outside the editor", async () 
       version="Draft"
       article={{
         title: "Revisiting frequencies",
+        summary: "Only the archive shows this.",
         relatedProjects: ["zynta"],
         category: "physics",
         publishedAt: "2026-02-01T23:30:00Z",
@@ -56,7 +57,14 @@ test("the preview uses the reader and sends links outside the editor", async () 
         ],
       }}
       related={[
-        { _id: "one", slug: "trace", title: "Reading a trace", category: "engineering" },
+        {
+          _id: "one",
+          slug: "trace",
+          title: "Reading a trace",
+          category: "engineering",
+          publishedAt: "2026-01-01T23:30:00Z",
+          summary: "A request in a queue.",
+        },
       ]}
     />,
   );
@@ -64,6 +72,8 @@ test("the preview uses the reader and sends links outside the editor", async () 
   assert.match(html, />ThePromisebenard<\/a>/);
   assert.match(html, /2 February 2026/);
   assert.match(html, /1 min read/);
+  assert.match(html, /A request in a queue/);
+  assert.doesNotMatch(html, /Only the archive shows this/);
   assert.match(html, /katex-display/);
   assert.match(html, /On this page/);
   for (const key of ["one", "two", "three"])
@@ -71,6 +81,6 @@ test("the preview uses the reader and sends links outside the editor", async () 
   assert.doesNotMatch(html, /Copy link|mailto:\?subject=|Share this essay/);
   assert.match(html, /x &lt; y/);
   assert.match(html, /target="_blank"[^>]*href="\/writing\/trace"/);
-  assert.match(html, /target="_blank"[^>]*href="\/work\/zynta"/);
+  assert.doesNotMatch(html, /\/work\/zynta/);
   assert.doesNotMatch(html, /\/api\/|\/preview\?/);
 });

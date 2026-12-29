@@ -102,13 +102,26 @@ test("copying a link keeps the neighbouring controls still", async ({ page, cont
   expect(await copied.boundingBox()).toEqual(before);
 });
 
-test("a failed image shows its description instead of an empty frame", async ({ page }) => {
-  await page.route("https://cdn.sanity.io/**", (route) => route.fulfill({ status: 404 }));
+test("a failed image shows its description and can be loaded again", async ({ page }) => {
+  let online = false;
+  await page.route("https://cdn.sanity.io/**", (route) =>
+    online ? route.fallback() : route.fulfill({ status: 404 }),
+  );
   await page.goto("/writing/tuning-fork");
   await page.locator("figure").last().scrollIntoViewIfNeeded();
   await expect(page.getByText("This image didn’t load.")).toBeVisible();
   await expect(page.getByText("A tuning fork", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Enlarge image/ })).toHaveCount(0);
+  const enlarge = page.getByRole("button", { name: /Enlarge image/ });
+  await expect(enlarge).toHaveCount(0);
+  const retry = page.getByRole("button", { name: "Try again" });
+  await retry.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("The image still didn’t load.")).toBeVisible();
+  await expect(retry).toBeFocused();
+  online = true;
+  await page.keyboard.press("Enter");
+  await expect(enlarge).toBeFocused();
+  await expect(retry).toHaveCount(0);
 });
 
 test("a long contents list keeps the current section in view", async ({ page, isMobile }) => {
@@ -144,7 +157,7 @@ test("short essays skip contents and suggest published reading from the same top
 }) => {
   await page.goto("/writing/echo");
   await expect(page.getByRole("navigation", { name: "On this page" })).toHaveCount(0);
-  await expect(page.locator("article footer section a")).toHaveText([
+  await expect(page.locator("article footer h3 a")).toHaveText([
     "What a tuning fork leaves behind",
     "The label on the button",
   ]);

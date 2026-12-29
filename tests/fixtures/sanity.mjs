@@ -142,6 +142,16 @@ const documents = [
     "How to measure a stairwell with a microphone & a timer in <10 minutes.",
   ),
   latest,
+  // Enough older essays for a second archive page.
+  ...[1, 2, 3, 4, 5, 6].map((part) =>
+    essay(
+      `lesson-${part}`,
+      `Lesson notes, part ${part}`,
+      "teaching",
+      `2025-0${part}-01`,
+      "What a class of beginners asked about their first web page.",
+    ),
+  ),
   { ...latest, _id: "unpublished", slug: { current: "unpublished" }, publishedAt: undefined },
   { ...latest, _id: "drafts.secret", slug: { current: "secret" }, title: "Draft title" },
 ];

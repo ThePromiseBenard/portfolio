@@ -54,6 +54,7 @@ test.describe("published Sanity articles", () => {
       "An echo in the stairwell",
       "Reading a trace",
     ] as const;
+    const firstPage = [...titles, ...[6, 5, 4, 3].map((n) => `Lesson notes, part ${n}`)];
     const recent = page.getByRole("region", { name: "Writing" });
     await expect(recent.getByRole("listitem")).toHaveCount(3);
     await expect(recent.getByRole("listitem")).toContainText(titles.slice(0, 3));
@@ -64,13 +65,13 @@ test.describe("published Sanity articles", () => {
     const headings = page
       .getByRole("region", { name: "Essays" })
       .getByRole("heading", { level: 2 });
-    await expect(headings).toHaveText([...titles]);
+    await expect(headings).toHaveText(firstPage);
     await page.getByRole("link", { name: "Physics", exact: true }).click();
     await expect(page).toHaveURL("/writing?category=physics");
     await expect(headings).toHaveText([titles[0], titles[2]]);
     await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
     await page.goBack();
-    await expect(headings).toHaveText([...titles]);
+    await expect(headings).toHaveText(firstPage);
     await page.getByRole("link", { name: "Reading a trace" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reading a trace");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -78,6 +79,41 @@ test.describe("published Sanity articles", () => {
       /A slow request/,
     );
     await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  });
+
+  test("the archive splits into pages that keep the category and can be shared", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/writing");
+    const pages = page.getByRole("navigation", { name: "Pages of essays" });
+    const headings = page
+      .getByRole("region", { name: "Essays" })
+      .getByRole("heading", { level: 2 });
+    await expect(headings).toHaveCount(8);
+    await expect(pages.getByRole("link", { name: "Newer" })).toHaveCount(0);
+    await pages.getByRole("link", { name: "Older" }).click();
+    await expect(page).toHaveURL("/writing?page=2#essays");
+    await expect(headings).toHaveText(["Lesson notes, part 2", "Lesson notes, part 1"]);
+    await expect(headings.first()).toBeInViewport();
+    await expect(page.getByRole("region", { name: "Essays" })).toBeFocused();
+    await expect(pages.getByRole("link", { name: "Older" })).toHaveCount(0);
+    if (isMobile) await expect(pages).toContainText("Page 2 of 2");
+    else
+      await expect(pages.getByRole("link", { name: "Page 2" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    await page.goBack();
+    await expect(headings).toHaveCount(8);
+
+    // Old links still open the nearest page, and changing topic starts again at the first.
+    await page.goto("/writing?page=99");
+    await expect(headings).toHaveCount(2);
+    await page.getByRole("link", { name: "Teaching", exact: true }).click();
+    await expect(page).toHaveURL("/writing?category=teaching");
+    await expect(headings).toHaveCount(6);
+    await expect(pages).toHaveCount(0);
   });
 
   test("reader renders the published body, share overrides and valid references", async ({
@@ -111,7 +147,7 @@ test.describe("published Sanity articles", () => {
       "content",
       "Measure the period of a wave.",
     );
-    await expect(page.locator("time")).toHaveText("2 February 2026");
+    await expect(page.locator("article header time")).toHaveText("2 February 2026");
     await expect(page.getByText("1 min read")).toBeVisible();
     await expect(page.locator(".katex-display").first()).toBeVisible();
     await expect(page.getByRole("complementary")).toContainText("Try a hollow table next.");
@@ -129,13 +165,11 @@ test.describe("published Sanity articles", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       await page.locator("pre").textContent(),
     );
-    await expect(page.locator("footer section a")).toHaveText(["Reading a trace"]);
-    await expect(
-      page.locator("article footer").getByRole("link", { name: "Vascon Technologies" }),
-    ).toHaveAttribute("href", "/work/vascon");
+    await expect(page.locator("article footer h3 a")).toHaveText(["Reading a trace"]);
+    await expect(page.locator('article footer a[href^="/work/"]')).toHaveCount(0);
     await page.setViewportSize({ width: 320, height: 720 });
     expect(await page.locator("html").evaluate((node) => node.scrollWidth)).toBe(320);
-    const date = await page.locator("time").boundingBox();
+    const date = await page.locator("article header time").boundingBox();
     const duration = await page.getByText("1 min read").boundingBox();
     expect(date?.y).toBe(duration?.y);
     expect(errors).toEqual([]);

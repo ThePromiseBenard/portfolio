@@ -29,6 +29,8 @@ The timeline uses year links, so each milestone has a shareable address. The fir
 
 The archive uses the full page width, with category and date beside each title and summary. At 680px and below the metadata sits above the title. The reader limits text to 684px and uses Newsreader at 18–21px. Long code lines and equations scroll within the reading column. Articles with three or more headings use the left margin for a sticky contents list when the reader has at least 1000px of space. At smaller widths the list folds into the article. The current section uses an underline and the active accent. Short articles keep the full reading column without a contents list.
 
+An essay ends with its topics in a labelled row, then up to two columns of essay cards. Each card carries the category, title, summary and date, and the whole card opens the essay. The archive ends with **Newer**, page numbers and **Older**. At 680px and below the numbers become “Page 2 of 25”.
+
 ## Interaction checks
 
 - On first paint, show Product Engineer, the full name, the photograph and both links. The portrait has no controls.

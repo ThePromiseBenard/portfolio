@@ -16,7 +16,13 @@ const publicPaths = [
   "/work/platform",
 ];
 const essays = connected
-  ? ["tuning-fork", "label", "echo", "trace"].map((slug) => origin + "/writing/" + slug)
+  ? [
+      "tuning-fork",
+      "label",
+      "echo",
+      "trace",
+      ...[6, 5, 4, 3, 2, 1].map((part) => `lesson-${part}`),
+    ].map((slug) => origin + "/writing/" + slug)
   : [];
 
 test("the launch check verifies a published essay and rejects a missing one", async ({

@@ -133,6 +133,7 @@ export const article = defineType({
       name: "relatedProjects",
       group: "sharing",
       type: "array",
+      description: "For your own reference. Essay pages do not show related projects.",
       of: [defineArrayMember({ type: "string" })],
       options: { list: projects.map(({ slug, name }) => ({ title: name, value: slug })) },
       validation: (rule) => rule.unique().custom(validateProjects),
