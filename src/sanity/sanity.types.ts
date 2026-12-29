@@ -143,44 +143,6 @@ export type SanityImageHotspot = {
   width: number;
 };
 
-export type SanityReleaseMetadata = {
-  _type: "sanity.releaseMetadata";
-  title?: string;
-  description?: string;
-  releaseType: "asap" | "scheduled" | "undecided";
-  intendedPublishAt?: string;
-  cardinality?: "many" | "one";
-};
-
-export type SystemRelease = {
-  _id: string;
-  _type: "system.release";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  state?:
-    | "active"
-    | "archiving"
-    | "unarchiving"
-    | "archived"
-    | "published"
-    | "publishing"
-    | "scheduled"
-    | "scheduling";
-  error?: {
-    message?: string;
-  };
-  publishAt?: string;
-  publishedAt?: string;
-  metadata?: SanityReleaseMetadata;
-  finalDocumentStates?: Array<{
-    id?: string;
-    _key: string;
-  }>;
-  userId?: string;
-};
-
 export type Code = {
   _type: "code";
   language?: string;
@@ -297,8 +259,6 @@ export type AllSanitySchemaTypes =
   | Slug
   | SanityImageCrop
   | SanityImageHotspot
-  | SanityReleaseMetadata
-  | SystemRelease
   | Code
   | SanityImagePaletteSwatch
   | SanityImagePalette
@@ -311,7 +271,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/desk-model.ts
 // Variable: DESK_QUERY
-// Query: *[_type == "article" && !(_id in path("versions.**"))]{  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current}
+// Query: *[_type == "article" && !(_id in path("versions.**"))]{  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current,  "hasSummary": defined(summary), "hasBody": count(body) > 0}
 export type DESK_QUERY_RESULT = Array<{
   _id: string;
   _updatedAt: string;
@@ -320,6 +280,8 @@ export type DESK_QUERY_RESULT = Array<{
   tags: Array<string> | null;
   publishedAt: string;
   slug: string;
+  hasSummary: true;
+  hasBody: boolean;
 }>;
 
 // Source: src/sanity/queries.ts
@@ -437,7 +399,7 @@ export type RELATED_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_type == "article" && !(_id in path("versions.**"))]{\n  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current\n}': DESK_QUERY_RESULT;
+    '*[_type == "article" && !(_id in path("versions.**"))]{\n  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current,\n  "hasSummary": defined(summary), "hasBody": count(body) > 0\n}': DESK_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc){_id, title, "slug": slug.current, category, publishedAt, summary}': ARCHIVE_QUERY_RESULT;
     '*[_type == "article" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc, _id asc)[0...3]{_id, title, "slug": slug.current, category}': RECENT_QUERY_RESULT;
     'defined(*[_type == "article" && defined(slug.current) && defined(publishedAt)][slug.current == $slug][0]._id)': EXISTS_QUERY_RESULT;

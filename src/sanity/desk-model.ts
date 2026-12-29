@@ -6,7 +6,8 @@ import { validSlug } from "./slug";
 
 // Read both versions in one subscription. Article bodies stay in the editor.
 export const DESK_QUERY = defineQuery(`*[_type == "article" && !(_id in path("versions.**"))]{
-  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current
+  _id, _updatedAt, title, category, tags, publishedAt, "slug": slug.current,
+  "hasSummary": defined(summary), "hasBody": count(body) > 0
 }`);
 
 // TypeGen enforces required fields for publication. Drafts can still be incomplete.
@@ -16,7 +17,7 @@ type Version = Pick<Row, "_id" | "_updatedAt"> & {
   tags?: Row["tags"];
 } & {
   [Key in "title" | "category" | "slug"]: Row[Key] | null;
-};
+} & { hasSummary?: boolean; hasBody?: boolean | null };
 type Pair = { current: Version; published?: Version };
 
 export function deskArticles(versions: Version[]) {
@@ -39,9 +40,18 @@ export function deskArticles(versions: Version[]) {
         : undefined;
     const liveSlug =
       publishedAt && published?.slug && validSlug(published.slug) ? published.slug : undefined;
+    const missing = [
+      !article.title?.trim() && "title",
+      !article.hasBody && "body",
+      !article.hasSummary && "summary",
+      !category && "category",
+      !article.slug && "URL",
+      !article.publishedAt && "date",
+    ].filter((field) => typeof field === "string");
     return {
       id,
       title,
+      missing,
       category,
       categoryId: category ? article.category : "uncategorised",
       liveSlug,
@@ -72,6 +82,41 @@ export const deskFilters = {
   "Unpublished edits": (row: DeskArticle) => row.hasDraft && row.isPublished,
   Published: (row: DeskArticle) => row.isPublished,
 };
+
+const list = new Intl.ListFormat("en-GB");
+
+// The editor runs the full checks. This only says what is still blank.
+export function nextStep({ missing, isPublished }: DeskArticle) {
+  if (missing.length > 3) return `${missing.length} fields left to fill in`;
+  if (missing.length) return `Needs a ${list.format(missing)}`;
+  return isPublished ? "Edits ready to review" : "Ready to review";
+}
+
+const relative = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
+const units = [
+  ["minute", 60_000, 60],
+  ["hour", 3_600_000, 24],
+  ["day", 86_400_000, 7],
+] as const;
+const date = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "Africa/Lagos",
+});
+
+// Recent edits read as "2 hours ago". Older ones use the date.
+export function editedAt(value: string, now = Date.now()) {
+  const age = Math.max(0, now - Date.parse(value));
+  if (age < 60_000) return "just now";
+  for (const [unit, size, limit] of units) {
+    const count = Math.floor(age / size);
+    if (count < limit) return relative.format(-count, unit);
+  }
+  return date.format(new Date(value));
+}
+
+export function calendarDate(value: string) {
+  return date.format(new Date(value));
+}
 
 export function searchArticles(
   rows: DeskArticle[],

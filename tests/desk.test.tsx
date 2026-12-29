@@ -8,7 +8,13 @@ import { readingStats } from "../src/lib/reading";
 import { WritingStats } from "../src/sanity/article-input";
 import { DeskView } from "../src/sanity/desk";
 import { articleTools, coverFromImage } from "../src/sanity/article-tools";
-import { deskArticles, deskFilters, searchArticles } from "../src/sanity/desk-model";
+import {
+  deskArticles,
+  deskFilters,
+  editedAt,
+  nextStep,
+  searchArticles,
+} from "../src/sanity/desk-model";
 import { schemaTypes } from "../src/sanity/schema";
 
 const published = {
@@ -72,6 +78,33 @@ test("the desk creates articles and opens each draft by its canonical ID", () =>
   assert.match(html, /Published, 1 article/);
 });
 
+test("the desk picks out unfinished writing and says what is still blank", () => {
+  const [edits, blank] = deskArticles([
+    { ...draft, hasSummary: true, hasBody: true, publishedAt: "2025-12-10T12:00:00Z" },
+    published,
+    untitled,
+  ]);
+  assert.ok(edits && blank);
+  assert.equal(nextStep(edits), "Edits ready to review");
+  assert.equal(nextStep(blank), "6 fields left to fill in");
+  assert.equal(
+    nextStep({ ...blank, missing: ["summary", "date"] }),
+    "Needs a summary and date",
+  );
+  assert.equal(nextStep({ ...blank, missing: [] }), "Ready to review");
+  assert.match(desk([edits, blank]), /Pick up where you left off/);
+  assert.doesNotMatch(desk(deskArticles([published])), /Pick up where you left off/);
+});
+
+test("edit times are relative for a week, then use the date", () => {
+  const now = Date.parse("2026-01-10T08:00:00Z");
+  assert.equal(editedAt("2026-01-10T08:00:20Z", now), "just now");
+  assert.equal(editedAt("2026-01-10T07:59:00Z", now), "1 minute ago");
+  assert.equal(editedAt("2026-01-09T08:00:00Z", now), "yesterday");
+  assert.equal(editedAt("2026-01-04T08:00:00Z", now), "6 days ago");
+  assert.equal(editedAt("2026-01-03T08:00:00Z", now), "3 Jan 2026");
+});
+
 test("an empty desk is distinct from loading and a failed connection", () => {
   assert.match(desk([]), /No articles yet/);
   assert.match(desk(null), /Loading articles/);
@@ -121,12 +154,18 @@ test("the editor groups nested errors by field and keeps warnings out of the che
           { level: "error", path: ["cover", "alt"], message: "Missing text" },
           { level: "error", path: ["cover", "asset"], message: "Missing asset" },
           { level: "error", path: ["category"], message: "Required" },
+          { level: "error", path: ["slug"], message: "Required" },
+          { level: "error", path: ["slug", "current"], message: "Required" },
+          { level: "error", path: ["body", { _key: "a" }], message: "Same" },
+          { level: "error", path: ["body", { _key: "b" }], message: "Same" },
           { level: "warning", path: ["title"], message: "Optional change" },
         ],
       }}
     />,
   );
-  assert.match(html, /Before publishing \(2\)/);
+  assert.match(html, /4 left before publishing/);
+  assert.equal(html.match(/Article URL/g)?.length, 1);
+  assert.equal(html.match(/Same/g)?.length, 2);
   assert.match(html, /Cover image/);
   assert.match(html, /Missing text/);
   assert.match(html, /Missing asset/);

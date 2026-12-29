@@ -66,9 +66,22 @@ export function WritingStats({
     for (const marker of status.validation) {
       if (marker.level !== "error") continue;
       const field = String(marker.path[0] ?? "");
-      issues.set(field, [...(issues.get(field) ?? []), marker]);
+      const found = issues.get(field) ?? [];
+      // Sanity reports a missing slug twice: once on the field and once on its value.
+      const repeated = found.some(
+        ({ path, message }) =>
+          message === marker.message &&
+          path.every((part, index) => part === (marker.path[index] ?? part)),
+      );
+      if (!repeated) issues.set(field, [...found, marker]);
     }
   }
+  const checked = value?._id && status && status !== "error" && !status.isValidating;
+  const readiness = !checked
+    ? "Before publishing"
+    : issues.size
+      ? `${issues.size} left before publishing`
+      : "Ready to publish";
   return (
     <div data-writing-stats>
       <div data-toolbar>
@@ -80,13 +93,14 @@ export function WritingStats({
           [
             ["outline", `Outline (${outline.length})`],
             ["images", `Images (${images.length})`],
-            ["check", "Before publishing" + (issues.size ? ` (${issues.size})` : "")],
+            ["check", readiness],
           ] as const
         ).map(([key, label]) => (
           <button
             key={key}
             type="button"
             aria-expanded={panel === key}
+            data-ready={key === "check" && checked ? !issues.size : undefined}
             onClick={() => setPanel(panel === key ? "" : key)}
           >
             {label}

@@ -13,6 +13,7 @@ import { ArticleInput } from "./article-input";
 import { body } from "./body";
 import { categories, categoryName } from "./categories";
 import { maxSlugLength } from "./slug";
+import { TitleInput } from "./title-input";
 import {
   nonBlank,
   notInFuture,
@@ -37,7 +38,7 @@ export const article = defineType({
     { title: "Title A–Z", name: "title", by: [{ field: "title", direction: "asc" }] },
   ],
   groups: [
-    { name: "article", title: "Write", icon: ComposeIcon, default: true },
+    { name: "article", title: "Essay", icon: ComposeIcon, default: true },
     { name: "details", title: "Details", icon: TagsIcon },
     { name: "sharing", title: "Links and SEO", icon: SearchIcon },
     { ...ALL_FIELDS_GROUP, hidden: true },
@@ -48,6 +49,7 @@ export const article = defineType({
       group: "article",
       type: "string",
       placeholder: "Untitled article",
+      components: { input: TitleInput },
       validation: (rule) => [
         rule.required().custom(nonBlank),
         rule.max(80).warning("Titles over 80 characters fill several lines on a phone."),

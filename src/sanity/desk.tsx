@@ -1,19 +1,23 @@
+import { ChevronDownIcon } from "@sanity/icons/ChevronDown";
 import { ComposeIcon } from "@sanity/icons/Compose";
 import { SearchIcon } from "@sanity/icons/Search";
 import { useEffect, useState } from "react";
 import { useDocumentStore, useWorkspace } from "sanity";
 import { IntentLink } from "sanity/router";
 import { categories } from "./categories";
-import { DESK_QUERY, deskArticles, deskFilters, searchArticles } from "./desk-model";
+import {
+  calendarDate,
+  DESK_QUERY,
+  deskArticles,
+  deskFilters,
+  editedAt,
+  nextStep,
+  searchArticles,
+} from "./desk-model";
 
 type Articles = ReturnType<typeof deskArticles>;
 type Filter = keyof typeof deskFilters;
 const filters = Object.keys(deskFilters) as Filter[];
-
-const date = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeZone: "Africa/Lagos",
-});
 
 export function WritingDesk() {
   const store = useDocumentStore();
@@ -57,7 +61,7 @@ export function DeskView({
       <div>
         <header>
           <div>
-            <small>{dataset} dataset</small>
+            <small>{dataset}</small>
             <h1>
               Writing <em>desk</em>
             </h1>
@@ -76,9 +80,33 @@ export function DeskView({
             </button>
           </p>
         ) : (
-          <ArticleList articles={articles} />
+          <>
+            <Unfinished articles={articles.filter(deskFilters.Drafts).slice(0, 3)} />
+            <ArticleList articles={articles} />
+          </>
         )}
       </div>
+    </section>
+  );
+}
+
+function Unfinished({ articles }: { articles: Articles }) {
+  if (!articles.length) return null;
+  return (
+    <section data-unfinished aria-labelledby="unfinished">
+      <h2 id="unfinished">Pick up where you left off</h2>
+      <ul>
+        {articles.map((article) => (
+          <li key={article.id}>
+            <IntentLink intent="edit" params={{ type: "article", id: article.id }}>
+              <span data-state={article.status}>{article.status}</span>
+              <strong>{article.title}</strong>
+              <span>{nextStep(article)}</span>
+              <time dateTime={article.updatedAt}>Edited {editedAt(article.updatedAt)}</time>
+            </IntentLink>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -136,28 +164,34 @@ function ArticleList({ articles }: { articles: Articles }) {
             onChange={(event) => setQuery(event.currentTarget.value)}
           />
         </label>
-        <select
-          aria-label="Category"
-          value={category}
-          onChange={(event) => setCategory(event.currentTarget.value)}
-        >
-          <option value="">All categories</option>
-          {categories.map(({ title, value }) => (
-            <option key={value} value={value}>
-              {title}
-            </option>
-          ))}
-          <option value="uncategorised">Uncategorised</option>
-        </select>
-        <select
-          aria-label="Sort articles"
-          value={order}
-          onChange={(event) => setOrder(event.currentTarget.value)}
-        >
-          <option value="edited">Last edited</option>
-          <option value="published">First published</option>
-          <option value="title">Title A–Z</option>
-        </select>
+        <span data-select>
+          <select
+            aria-label="Category"
+            value={category}
+            onChange={(event) => setCategory(event.currentTarget.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map(({ title, value }) => (
+              <option key={value} value={value}>
+                {title}
+              </option>
+            ))}
+            <option value="uncategorised">Uncategorised</option>
+          </select>
+          <ChevronDownIcon aria-hidden="true" />
+        </span>
+        <span data-select>
+          <select
+            aria-label="Sort articles"
+            value={order}
+            onChange={(event) => setOrder(event.currentTarget.value)}
+          >
+            <option value="edited">Last edited</option>
+            <option value="published">First published</option>
+            <option value="title">Title A–Z</option>
+          </select>
+          <ChevronDownIcon aria-hidden="true" />
+        </span>
       </div>
       <div data-result>
         <span role="status">
@@ -171,23 +205,18 @@ function ArticleList({ articles }: { articles: Articles }) {
           </button>
         )}
       </div>
-      <ul aria-label="Articles">
+      <ul data-library aria-label="Articles">
         {matches.map(({ id, title, category, status, updatedAt, publishedAt, liveSlug }) => (
           <li key={id}>
             <IntentLink intent="edit" params={{ type: "article", id }}>
-              <div>
-                <strong>{title}</strong>
-                <span>{category ?? "Uncategorised"}</span>
-                {" · "}
-                {order === "published" && publishedAt ? (
-                  <time dateTime={publishedAt}>
-                    Published {date.format(new Date(publishedAt))}
-                  </time>
-                ) : (
-                  <time dateTime={updatedAt}>Edited {date.format(new Date(updatedAt))}</time>
-                )}
-              </div>
+              <strong>{title}</strong>
+              <span>{category ?? "Uncategorised"}</span>
               <span data-state={status}>{status}</span>
+              {order === "published" && publishedAt ? (
+                <time dateTime={publishedAt}>Published {calendarDate(publishedAt)}</time>
+              ) : (
+                <time dateTime={updatedAt}>Edited {editedAt(updatedAt)}</time>
+              )}
             </IntentLink>
             {liveSlug && (
               <a

@@ -14,7 +14,9 @@ Open [Studio](http://localhost:3333/studio) and sign in with GitHub. The local e
 
 ### Writing desk
 
-Check the dataset name above the heading. Choose **New article** to start a draft, or open a title to continue editing. Search by title, tag, category or URL slug. Combine words with a category filter, then sort by last edit, first publication or title. Counts reflect your search and category. **Clear filters** keeps your sort order.
+Check the dataset name above the heading. Choose **New article** to start a draft. **Pick up where you left off** shows your three most recent drafts or unpublished edits and what is still blank in each. The editor runs the full checks.
+
+The library below lists every article. Search by title, tag, category or URL slug. Combine words with a category filter, then sort by last edit, first publication or title. Counts reflect your search and category. **Clear filters** keeps your sort order.
 
 **All** shows each article once. **Drafts** includes unpublished articles and edits to published articles. **Published** includes everything with a published version. Choose **Unpublished edits** to see only published articles with a newer draft. Those articles also appear in Drafts and Published. The desk displays the draft title and searches both versions. **View live** opens the published URL in a new tab, even if the draft slug has changed.
 
@@ -22,11 +24,11 @@ The **Editor** tool opens Sanity’s full article list. Its ordering menu also l
 
 ### Write
 
-Start with the title and body. The word count includes text, callouts and captions. Reading time assumes 220 words per minute and skips code blocks, video and equations. Open the tools above the title as you work.
+A new article opens with the cursor in the title. Press Enter to move into the body. The title and body use the same fonts as the published essay, and the formatting toolbar stays in view as you scroll. The word count includes text, callouts and captions. Reading time assumes 220 words per minute and skips code blocks, video and equations. Open the tools above the title as you work.
 
 - **Outline** jumps to headings, subheadings, code, equations, callouts and videos. Code entries show the language, filename and line count.
 - **Images** lists the cover, body images and sharing image. Select an image to edit its alternative text. If the cover is empty, **Use as cover** reuses an image with alternative text. The copy keeps its crop, hotspot and caption. Later edits to the two placements are independent.
-- **Before publishing** lists required fields and groups all blocking errors by field. Select a message to go to the problem, including specific blocks in the body. The number in the toolbar counts affected fields. Sanity runs the publication checks.
+- **Before publishing** becomes “3 left before publishing” or “Ready to publish” once the article is checked. It lists required fields and groups all blocking errors by field. Select a message to go to the problem, including specific blocks in the body. The number counts affected fields. Sanity runs the publication checks.
 
 Use the body editor for paragraphs, headings, subheadings, quotes, lists, links and inline code. It also supports the following inserts.
 
@@ -35,6 +37,10 @@ Use the body editor for paragraphs, headings, subheadings, quotes, lists, links 
 - **Image** — Add alternative text to every image, including optional covers and sharing images. Captions are optional. Set a hotspot to preserve the subject when cropping.
 - **Callout** — Choose Note, Tip or Warning and enter the text.
 - **YouTube video** — Paste an HTTPS watch, share, Shorts, live or embed link for a single video and supply a title for the player.
+
+### Appearance and upgrades
+
+[theme.ts](../src/sanity/theme.ts) sets the Studio colours and fonts for light and dark. The desk and editor layout live in [studio.module.css](../src/app/studio/studio.module.css). The editor rules rely on Sanity’s own test IDs and may stop applying after an upgrade. [This test](../tests/studio-editor.spec.ts) checks the main ones with a sample draft and no network access to Sanity. Releases, scheduled drafts, tasks and comments are off in [sanity.config.ts](../sanity.config.ts).
 
 ### Details
 
