@@ -50,6 +50,7 @@ pnpm exec playwright install --only-shell chromium
 pnpm test:e2e
 ```
 
+- `pnpm verify` runs everything below. A Git hook also runs it [before each push](docs/quality.md#before-each-push).
 - `pnpm check` runs ESLint, generates route types, checks TypeScript, verifies formatting and tests the article schema and writing desk. Use `pnpm format` to apply Prettier.
 - Install the Chromium shell once per Playwright version. Tests serve the current production build on loopback port 3197. Rebuild after editing the site. Build with the public Studio settings to run the full suite. Playwright runs the public queries against [local test articles](tests/fixtures/sanity.mjs) without writing to Sanity.
 - Run `pnpm start` to explore a production build manually.

@@ -20,6 +20,12 @@ pnpm exec playwright install --with-deps --only-shell chromium
 pnpm test:e2e --workers=1 --reporter=list,html
 ```
 
+### Before each push
+
+`pnpm verify` runs the same checks, build and browser tests on your computer. `pnpm install` turns on a [Git hook](../.githooks/pre-push) that runs it before every push and stops the push if anything fails. Install the Chromium shell once first with `pnpm exec playwright install --only-shell chromium`.
+
+Use `git push --no-verify` to skip it for one push. The build in `.next` then uses test articles, so run `pnpm build` again before `pnpm start`. The dev server and the Workers preview keep their own files.
+
 If a browser test fails, download the **playwright-report** artifact from the GitHub Actions run within seven days. Extract it and run `pnpm exec playwright show-report <extracted-directory>` with the directory containing `index.html`. Open the failing test to inspect its trace. For a local run, use `pnpm exec playwright show-report`.
 
 ## Interface

@@ -11,6 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm studio:test",
+    "verify": "sh scripts/verify.sh",
+    "prepare": "git config core.hooksPath .githooks || true",
     "test:e2e": "playwright test",
     "verify:site": "tsx scripts/verify-site.ts",
     "studio:validate": "sanity schemas validate",
