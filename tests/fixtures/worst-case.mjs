@@ -149,7 +149,6 @@ long.tags = [
   "tracing",
   "retries",
 ];
-long.relatedProjects = ["vascon", "livwell", "zynta", "platform"];
 long.relatedArticles = ["pi", "light"].map((_ref) => ({ _type: "reference", _ref }));
 long.cover = image("d", "800x2400", "A phone propped against a notebook", "Portrait cover");
 const worst = [

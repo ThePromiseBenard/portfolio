@@ -73,7 +73,7 @@ test("an article needs no optional media, references or SEO overrides", async ()
   assert.deepEqual(await check(), []);
 });
 
-test("rich content and related work can be combined", async () => {
+test("rich content and related essays can be combined", async () => {
   const math = { _type: "equation", _key: "eq", latex: String.raw`f = \frac{1}{T}` };
   assert.deepEqual(
     await check({
@@ -100,7 +100,6 @@ test("rich content and related work can be combined", async () => {
       cover: image,
       tags: ["Oscillations", "Physics"],
       relatedArticles: [{ _key: "further", _type: "reference", _ref: "other" }],
-      relatedProjects: ["vascon", "livwell"],
       seo: { title: "Waves", description: "Notes on waves", image },
     }),
     [],
@@ -114,20 +113,10 @@ test("empty text, bad slugs and unrecognised topics cannot be published", async 
     slug: { _type: "slug", current: "Mixed Case" },
     category: "unknown",
     tags: ["Web", " web "],
-    relatedProjects: ["unknown"],
     publishedAt: undefined,
     body: [{ ...paragraph, children: [{ _key: "b", _type: "span", marks: [], text: "  " }] }],
   });
-  for (const key of [
-    "title",
-    "summary",
-    "slug",
-    "category",
-    "tags",
-    "relatedProjects",
-    "publishedAt",
-    "body",
-  ]) {
+  for (const key of ["title", "summary", "slug", "category", "tags", "publishedAt", "body"]) {
     assert.ok(
       markers.some((m) => m.path[0] === key),
       `Expected a validation error for ${key}`,

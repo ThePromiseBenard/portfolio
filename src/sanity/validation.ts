@@ -1,5 +1,4 @@
 import { getPublishedId, type ValidationContext } from "sanity";
-import { projects } from "../content/projects";
 import { maxSlugLength, validSlug } from "./slug";
 
 export function nonBlank(value: string | undefined) {
@@ -31,14 +30,6 @@ export function validateTags(tags: unknown[] | undefined) {
   return (
     new Set(normalized).size === normalized.length ||
     "Use each tag once, regardless of capitalisation."
-  );
-}
-
-export function validateProjects(slugs: unknown[] | undefined) {
-  return (
-    !slugs ||
-    slugs.every((slug) => projects.some((project) => project.slug === slug)) ||
-    "Select a project from the portfolio."
   );
 }
 

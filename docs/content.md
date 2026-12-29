@@ -4,7 +4,7 @@
 
 The [profile module](../src/content/profile.ts) owns the name, public contact addresses, professional title, alias, Writing label and homepage biography. Use Promise Benard Augustine for the homepage, About, CV, feed and metadata. Use ThePromisebenard for the signature below the logo portrait, the Writing archive, article bylines and footer link. Keep previous job titles as recorded. The homepage renders the introduction without an API call. Keep presentation choices such as cropping, colours and wave geometry in the components.
 
-[Career](../src/content/career.ts) supplies the About timeline, Work pages and printable CV. Edit the role, dates, contribution and case study together. Keep the company name and stable URL slug in the [project list](../src/content/projects.ts), which also supplies Studio’s related-work picker. List order controls Work, the first three projects featured on Home and About, and the **Next case study** link. The last project links back to the first.
+[Career](../src/content/career.ts) supplies the About timeline, Work pages and printable CV. Edit the role, dates, contribution and case study together. Keep the company name and stable URL slug in the [project list](../src/content/projects.ts). List order controls Work, the first three projects featured on Home and About, and the **Next case study** link. The last project links back to the first.
 
 Each case study has a two-part headline, a summary, tools and sections of prose. The second phrase is italic on the project page. The full title appears in project lists and on share cards. Match each slug to a [diagram](<../src/app/(site)/work/[slug]/diagram.tsx>) with a text alternative and visible caption. Explain where the example departs from shipped work. Vascon’s 10% delivery time reduction is a confirmed outcome. Zynta’s 250 ms API response time is a target.
 
@@ -44,7 +44,7 @@ Choose one category from Engineering, Interface design, Performance, Physics or 
 
 ### Links and SEO
 
-Add related articles and [portfolio projects](../src/content/projects.ts). Projects are for your own reference and do not appear on the essay page. An article cannot link to itself or repeat a related item.
+Add related articles. An article cannot link to itself or repeat a related item.
 
 Optionally override the search title, description and sharing image. The public pages use the article title, summary and cover when the corresponding overrides are blank. Without a sharing image or cover, the site generates a Portrait card from the published search title and category.
 

@@ -1,4 +1,4 @@
-// The public case studies and Studio's related-work picker share these URL slugs.
+// The case studies, sitemap and proxy share these URL slugs.
 export const projects = [
   { slug: "vascon", name: "Vascon Technologies" },
   { slug: "livwell", name: "Livwell Inc." },

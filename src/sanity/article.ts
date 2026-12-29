@@ -9,7 +9,6 @@ import {
   defineType,
   getPublishedId,
 } from "sanity";
-import { projects } from "../content/projects";
 import { ArticleInput } from "./article-input";
 import { body } from "./body";
 import { categories, categoryName } from "./categories";
@@ -17,7 +16,6 @@ import { maxSlugLength } from "./slug";
 import {
   nonBlank,
   notInFuture,
-  validateProjects,
   validatePublication,
   validateRelatedArticles,
   validateSlug,
@@ -128,15 +126,6 @@ export const article = defineType({
         }),
       ],
       validation: (rule) => rule.custom(validateRelatedArticles),
-    }),
-    defineField({
-      name: "relatedProjects",
-      group: "sharing",
-      type: "array",
-      description: "For your own reference. Essay pages do not show related projects.",
-      of: [defineArrayMember({ type: "string" })],
-      options: { list: projects.map(({ slug, name }) => ({ title: name, value: slug })) },
-      validation: (rule) => rule.unique().custom(validateProjects),
     }),
     defineField({
       name: "seo",

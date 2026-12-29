@@ -118,7 +118,6 @@ latest.relatedArticles = ["trace", "missing", "unpublished"].map((_ref) => ({
   _type: "reference",
   _ref,
 }));
-latest.relatedProjects = ["vascon"];
 const documents = [
   essay(
     "trace",

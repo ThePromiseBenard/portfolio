@@ -166,7 +166,6 @@ test.describe("published Sanity articles", () => {
       await page.locator("pre").textContent(),
     );
     await expect(page.locator("article footer h3 a")).toHaveText(["Reading a trace"]);
-    await expect(page.locator('article footer a[href^="/work/"]')).toHaveCount(0);
     await page.setViewportSize({ width: 320, height: 720 });
     expect(await page.locator("html").evaluate((node) => node.scrollWidth)).toBe(320);
     const date = await page.locator("article header time").boundingBox();

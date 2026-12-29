@@ -114,7 +114,6 @@ export type Article = {
       _key: string;
     } & ArticleReference
   >;
-  relatedProjects?: Array<string>;
   seo?: {
     title?: string;
     description?: string;
