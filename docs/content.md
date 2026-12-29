@@ -80,7 +80,7 @@ Open a cover or body image to inspect it with **Zoom in**. Use **Fit image** to 
 
 The [public client](../src/sanity/public-client.ts) runs [typed queries](../src/sanity/queries.ts) on the server with the published perspective and no token. The archive, RSS feed and sitemap read summaries. The essay page and its generated sharing card reuse the same article query. The [proxy](../src/proxy.ts) checks that an article exists before streaming a direct visit so missing and draft-only URLs return HTTP 404. This check always bypasses the Next.js cache.
 
-Published reads use the direct Sanity API first. If a DNS lookup fails, a connection resets or a connection times out, the same query can use Sanity’s API CDN with `cacheMode: "noStale"`. Permission errors, invalid queries and successful empty results never trigger this fallback. If both hosts fail, Writing keeps its retry button.
+Published reads use the direct Sanity API first. If a DNS lookup fails, a connection drops or the request times out, the same query uses Sanity’s API CDN with `cacheMode: "noStale"`. Node and Workers report these failures differently, and the [failure check](../src/sanity/network-failure.ts) covers both. Permission errors, invalid queries and successful empty results never trigger this fallback. If both hosts fail, Writing keeps its retry button.
 
 The [RSS feed](http://localhost:3333/rss.xml) lists titles, summaries, categories and first publication dates. The [sitemap](http://localhost:3333/sitemap.xml) includes public portfolio pages, case studies and published essays. Category filters use the main Writing URL as their canonical address. Set `SITE_URL` before building for a new domain.
 
